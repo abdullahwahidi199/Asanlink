@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 
+import asanlinkLogoUrl from "../../assets/asanlink_logo_no_bg.png";
 import { useTheme } from "../../context/ThemeContext";
 import publicWebsiteService, {
   resolveMediaUrl,
@@ -61,18 +62,26 @@ const trackPointer = (e) => {
    HARDCODED CONTENT
    ════════════════════════════════════════════════════════════════════════════ */
 const NAV_LINKS = [
-  { label: "About", href: "#about" },
+  { label: "Home", href: "#top" },
+  { label: "Solutions", href: "#capabilities" },
   { label: "Projects", href: "#projects" },
-  { label: "Capabilities", href: "#capabilities" },
-  { label: "Technology", href: "#technology" },
+  { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ];
 
 const SYSTEM_LAYERS = [
-  { a: "React", b: "REST APIs", text: "Connected web interfaces" },
-  { a: "Django", b: "Python", text: "Business logic and workflows" },
-  { a: "Django REST", b: "React", text: "API-driven application delivery" },
-  { a: "Vite", b: "React", text: "Modern frontend development" },
+  { a: "Sales", b: "Finance", text: "Payments update your records" },
+  {
+    a: "Customers",
+    b: "Operations",
+    text: "Customer details stay organized",
+  },
+  { a: "Inventory", b: "Reports", text: "Stock changes stay visible" },
+  {
+    a: "Employees",
+    b: "Operations",
+    text: "Teams follow clear daily workflows",
+  },
 ];
 
 const APP_COLORS = {
@@ -83,27 +92,38 @@ const APP_COLORS = {
   "Django REST Framework": ["#A30000", "#D32F2F"],
   Python: ["#3776AB", "#FFD343"],
   "REST APIs": ["#635BFF", "#22D3EE"],
+  Sales: ["#635BFF", "#8B5CF6"],
+  Finance: ["#0EA5E9", "#22D3EE"],
+  Customers: ["#EC4899", "#8B5CF6"],
+  Operations: ["#10B981", "#0EA5E9"],
+  Inventory: ["#F59E0B", "#EF4444"],
+  Reports: ["#14B8A6", "#3B82F6"],
+  Employees: ["#8B5CF6", "#EC4899"],
 };
 
-const TECHNOLOGIES_A = ["React", "Vite", "REST APIs"];
-const TECHNOLOGIES_B = ["Django", "Django REST Framework", "Python"];
+const TECHNOLOGIES_A = ["React", "REST APIs"];
+const TECHNOLOGIES_B = ["Django", "Python"];
 
 const CAPABILITY_SUMMARY = [
   {
-    title: "Connected systems",
-    label: "Software designed around coordinated business workflows",
+    title: "Everything in one place",
+    label:
+      "Bring the information and daily tasks your business depends on into one organized system.",
   },
   {
-    title: "Business software",
-    label: "Practical platforms for businesses and organizations",
+    title: "Built for your business",
+    label:
+      "Software designed around your actual processes instead of forcing your team into a one-size-fits-all system.",
   },
   {
-    title: "API-driven",
-    label: "Clear interfaces between applications and services",
+    title: "Works with your existing tools",
+    label:
+      "Connect the systems you already use and reduce unnecessary manual work.",
   },
   {
-    title: "Scalable platforms",
-    label: "Modular systems that can evolve with real operations",
+    title: "Ready to grow with you",
+    label:
+      "Start with what you need today and expand your system as your business grows.",
   },
 ];
 
@@ -132,7 +152,7 @@ const FOOTER_COLUMNS = [
     title: "Explore",
     links: [
       { label: "Projects", href: "#projects" },
-      { label: "Capabilities", href: "#capabilities" },
+      { label: "Solutions", href: "#capabilities" },
       { label: "Technology", href: "#technology" },
     ],
   },
@@ -350,7 +370,7 @@ const ThemeToggle = () => {
 const Brand = () => (
   <a className="al-brand" href="#top" aria-label="Asanlink — home">
     <span className="al-brand__mark" aria-hidden="true">
-      <Icon name="link" size={17} />
+      <img src={asanlinkLogoUrl} alt="" />
     </span>
     Asanlink
   </a>
@@ -421,11 +441,11 @@ const SystemCanvas = () => {
   );
 
   const sideItems = [
-    { icon: "workflow", label: "Systems", active: true },
-    { icon: "layers", label: "Applications" },
-    { icon: "swap", label: "APIs" },
-    { icon: "chart", label: "Data" },
-    { icon: "plug", label: "Connections" },
+    { icon: "chart", label: "Overview", active: true },
+    { icon: "bolt", label: "Sales" },
+    { icon: "users", label: "Customers" },
+    { icon: "layers", label: "Inventory" },
+    { icon: "doc", label: "Reports" },
   ];
 
   return (
@@ -444,11 +464,11 @@ const SystemCanvas = () => {
           </span>
           <span className="al-system__url">
             <Icon name="link" size={11} />
-            Asanlink connected systems
+            Asanlink business workspace
           </span>
           <span className="al-system__live">
             <Icon name="layers" size={11} />
-            Architecture
+            ORGANIZED
           </span>
         </div>
 
@@ -472,28 +492,28 @@ const SystemCanvas = () => {
           <div className="al-system__main">
             <div className="al-system__kpis">
               <div className="al-kpi">
-                <span>Business software</span>
-                <strong>Practical</strong>
-                <em>built around real workflows</em>
+                <span>Daily work</span>
+                <strong>Simpler</strong>
+                <em>fewer manual tasks</em>
               </div>
               <div className="al-kpi">
-                <span>Connected systems</span>
-                <strong>Integrated</strong>
-                <em>clear data paths</em>
+                <span>Information</span>
+                <strong>Organized</strong>
+                <em>everything in one place</em>
               </div>
               <div className="al-kpi">
-                <span>Digital solutions</span>
-                <strong>Focused</strong>
-                <em>usable by design</em>
+                <span>Business growth</span>
+                <strong>Ready</strong>
+                <em>adapts as you grow</em>
               </div>
             </div>
 
             <div className="al-system__chart">
               <div className="al-system__charthead">
-                <span>Connected architecture</span>
+                <span>Business activity</span>
                 <span className="al-range">
-                  <i className="is-on">UI</i>
-                  <i>API</i>
+                  <i className="is-on">7 days</i>
+                  <i>30 days</i>
                 </span>
               </div>
               <svg className="al-chart" viewBox="0 0 560 200" fill="none">
@@ -558,7 +578,7 @@ const SystemCanvas = () => {
 
             <div className="al-system__feed">
               <div className="al-feed__head">
-                <span>System layers</span>
+                <span>Connected business areas</span>
                 <span className="al-live">
                   <Icon name="link" size={11} />
                   CONNECTED
@@ -752,9 +772,9 @@ html{ scroll-behavior: smooth; scroll-padding-top: 96px; }
 .al-btn--ghost{ color: rgb(var(--al-text-rgb)); background: var(--al-glass); border-color: var(--al-line-strong);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .al-btn--ghost:hover{ transform: translateY(-2px); border-color: rgba(var(--al-primary-rgb), .5); box-shadow: var(--al-shadow); }
-.al-btn--inverse{ color: rgb(var(--al-primary-rgb)); background: #fff;
+.al .al-btn--inverse{ color: rgb(var(--al-primary-rgb)); background: #fff;
   box-shadow: 0 14px 34px -14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6); }
-.al-btn--inverse:hover{ transform: translateY(-2px); }
+.al .al-btn--inverse:hover{ color: rgb(var(--al-primary-rgb)); transform: translateY(-2px); }
 .al-btn--sm{ padding: .62rem 1.05rem; font-size: .86rem; min-height: 40px; }
 .al-btn--lg{ padding: 1.05rem 1.7rem; font-size: 1rem; min-height: 52px; }
 
@@ -787,8 +807,10 @@ html{ scroll-behavior: smooth; scroll-padding-top: 96px; }
   transition: box-shadow var(--al-slow), background var(--al-fast), border-color var(--al-fast); }
 .al-header.is-scrolled .al-header__bar{ background: var(--al-glass-strong); border-color: var(--al-line-strong); box-shadow: var(--al-shadow); }
 .al-brand{ display: inline-flex; align-items: center; gap: .65rem; font-weight: 800; letter-spacing: -.03em; font-size: 1.06rem; }
-.al-brand__mark{ width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: var(--al-grad);
-  box-shadow: 0 8px 18px -8px rgba(var(--al-primary-rgb), .8), inset 0 1px 0 rgba(255,255,255,.35); }
+.al-brand__mark{ width: 34px; height: 34px; display: grid; place-items: center; flex: none;
+  filter: drop-shadow(0 6px 9px rgba(var(--al-primary-rgb), .28)); }
+.al-brand__mark img{ width: 100%; height: 100%; object-fit: contain;
+  filter: saturate(1.16) brightness(1.09) contrast(1.04); }
 .al-nav{ display: none; margin-inline: auto; }
 @media (min-width: 1024px){ .al-nav{ display: block; } }
 .al-nav ul{ display: flex; gap: .1rem; }
@@ -1024,11 +1046,29 @@ html{ scroll-behavior: smooth; scroll-padding-top: 96px; }
 .al-flowviz{ display: flex; align-items: center; gap: .6rem; margin-top: .5rem; }
 .al-flowviz__node{ display: grid; justify-items: center; gap: .4rem; flex: none; }
 .al-flowviz__node > span:last-child{ font-size: .7rem; font-weight: 650; color: var(--al-faint); }
-.al-flowviz__core{ width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: var(--al-grad);
+.al-flowviz__core{ position: relative; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: var(--al-grad);
   box-shadow: 0 12px 26px -10px rgba(var(--al-primary-rgb), .7); }
+.al-flowviz__core--soft{ color: var(--al-primary); background: rgba(var(--al-primary-rgb), .1); border: 1px solid rgba(var(--al-primary-rgb), .22); box-shadow: none; }
+.al-flowviz__core--brand{ overflow: hidden; background: rgba(var(--al-primary-rgb), .1); border: 1px solid rgba(var(--al-primary-rgb), .22);
+  box-shadow: 0 12px 26px -14px rgba(var(--al-primary-rgb), .7), inset 0 1px 0 rgba(255,255,255,.12); }
+.al-flowviz__core--brand::after{ content: ""; position: absolute; inset: -35%; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.36) 49%, transparent 63%);
+  transform: translateX(-70%) rotate(8deg); animation: al-logo-shine 4.8s var(--al-ease) infinite; }
+.al-flowviz__logo{ width: 30px; height: 30px; object-fit: contain;
+  filter: saturate(1.18) brightness(1.12) contrast(1.04) drop-shadow(0 5px 8px rgba(var(--al-accent-rgb), .28)); }
 .al-wire{ flex: 1; height: 2px; min-width: 36px; border-radius: 2px;
   background-image: linear-gradient(90deg, rgba(var(--al-primary-rgb), .55) 50%, transparent 0);
   background-size: 12px 2px; animation: al-wiremove 1.1s linear infinite; }
+.al-connectviz{ display: flex; align-items: center; gap: .65rem; margin-top: .5rem; }
+.al-connectviz__group{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.al-connectviz__group span{ display: grid; min-height: 38px; padding: .5rem .7rem; place-items: center; border: 1px solid var(--al-line); border-radius: 10px; background: var(--al-surface); color: var(--al-muted); font-size: .72rem; font-weight: 650; }
+.al-connectviz__core{ display: grid; flex: none; justify-items: center; gap: .25rem; color: var(--al-faint); font-size: .62rem; font-weight: 700; }
+.al-connectviz__core img{ width: 46px; height: 46px; object-fit: contain;
+  filter: saturate(1.16) brightness(1.08) drop-shadow(0 7px 11px rgba(var(--al-primary-rgb), .3)); }
+@media (max-width: 640px){
+  .al-connectviz{ display: grid; grid-template-columns: 1fr; justify-items: center; }
+  .al-connectviz .al-wire{ width: 2px; height: 24px; min-width: 0; background-image: linear-gradient(rgba(var(--al-primary-rgb), .55) 50%, transparent 0); background-size: 2px 12px; }
+}
 .al-pulse{ position: relative; width: 118px; height: 118px; margin: .75rem auto 0; display: grid; place-items: center; }
 .al-pulse i{ position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(var(--al-primary-rgb), .5);
   animation: al-ping 2.6s var(--al-ease) infinite; }
@@ -1165,6 +1205,7 @@ a.al-contact__value:hover{ color: var(--al-primary); }
 @keyframes al-wiremove{ to{ background-position: 24px 0; } }
 @keyframes al-ping{ 0%{ transform: scale(.55); opacity: .85; } 100%{ transform: scale(1.75); opacity: 0; } }
 @keyframes al-shimmer{ from{ background-position: -200% 0; } to{ background-position: 200% 0; } }
+@keyframes al-logo-shine{ 0%, 58%{ transform: translateX(-70%) rotate(8deg); } 82%, 100%{ transform: translateX(70%) rotate(8deg); } }
 @keyframes al-scrollcue{ 0%{ transform: translateY(0); opacity: 1; } 100%{ transform: translateY(12px); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce){
@@ -1213,20 +1254,24 @@ export default function PublicWebsite() {
   useEffect(() => {
     const previousTitle = document.title;
     const previousLanguage = document.documentElement.lang;
-    document.title = "Asanlink — Seamless Connectivity";
+    document.title = "Asanlink — Business Software & Digital Solutions";
     document.documentElement.lang = "en";
     const cleanups = [
       setMeta(
         "name",
         "description",
-        "Asanlink builds connected software systems, business management platforms, web applications, and practical digital solutions.",
+        "Asanlink builds practical software that helps businesses organize work, reduce manual tasks, and grow with confidence.",
       ),
       setMeta("name", "theme-color", theme === "dark" ? "#05060C" : "#F7F8FC"),
-      setMeta("property", "og:title", "Asanlink — Seamless Connectivity"),
+      setMeta(
+        "property",
+        "og:title",
+        "Asanlink — Business Software & Digital Solutions",
+      ),
       setMeta(
         "property",
         "og:description",
-        "Connected software systems and practical digital solutions for businesses and organizations.",
+        "Practical software solutions that help businesses work smarter, stay organized, and grow.",
       ),
       addLink("preconnect", "https://fonts.googleapis.com"),
       addLink("preconnect", "https://fonts.gstatic.com"),
@@ -1385,8 +1430,8 @@ export default function PublicWebsite() {
           eyebrow="Projects"
           title={
             <>
-              Explore Asanlink&apos;s{" "}
-              <em className="al-serif-em">software systems.</em>
+              Solutions built for{" "}
+              <em className="al-serif-em">real businesses.</em>
             </>
           }
           // lead="Published project information comes directly from Asanlink's project records."
@@ -1522,11 +1567,11 @@ export default function PublicWebsite() {
         {showAnnounce && (
           <div className="al-announce">
             <span>
-              <strong>Asanlink</strong> — seamless connectivity for practical
-              software systems
+              <strong>Asanlink</strong> — practical software for growing
+              businesses
             </span>
             <a className="al-announce__link" href="#projects">
-              Explore projects <Icon name="arrow" size={13} />
+              See our solutions <Icon name="arrow" size={13} />
             </a>
             <button
               type="button"
@@ -1655,18 +1700,18 @@ export default function PublicWebsite() {
               <div className="al-hero__copy">
                 <SloganBadge />
                 <h1 className="al-hero__title">
-                  Business software,{" "}
-                  <em className="al-serif-em">seamlessly connected.</em>
+                  Software that makes your business{" "}
+                  <em className="al-serif-em">easier to run.</em>
                 </h1>
                 <p className="al-lead al-hero__lead">
-                  Asanlink builds practical software systems and digital
-                  solutions that help businesses and organizations manage work
-                  through clear, connected platforms.
+                  We build practical software that helps businesses manage
+                  their daily work, organize information, reduce manual tasks,
+                  and grow with confidence.
                 </p>
                 <div className="al-hero__proof">
-                  <span className="al-chip">Business management systems</span>
-                  <span className="al-chip">Web applications</span>
-                  <span className="al-chip">API integration</span>
+                  <span className="al-chip">Manage your business</span>
+                  <span className="al-chip">Simplify daily work</span>
+                  <span className="al-chip">Connect your systems</span>
                 </div>
                 <div
                   style={{
@@ -1680,14 +1725,17 @@ export default function PublicWebsite() {
                     className="al-btn al-btn--primary al-btn--lg"
                     href="#projects"
                   >
-                    Explore projects <Icon name="arrow" size={17} />
+                    See our solutions <Icon name="arrow" size={17} />
                   </a>
-                  <a className="al-btn al-btn--ghost al-btn--lg" href="#about">
-                    About Asanlink <Icon name="arrow" size={16} />
+                  <a
+                    className="al-btn al-btn--ghost al-btn--lg"
+                    href="#contact"
+                  >
+                    Talk to us <Icon name="arrow" size={16} />
                   </a>
                 </div>
                 <p className="al-hero__micro">
-                  Software systems · Digital solutions · Seamless connectivity
+                  Business software · Digital solutions · Connected systems
                 </p>
               </div>
 
@@ -1710,15 +1758,15 @@ export default function PublicWebsite() {
                 <div className="al-float al-float--a">
                   <Icon name="swap" size={20} />
                   <span>
-                    <small>Architecture</small>
-                    <strong>API-driven systems</strong>
+                    <small>Better control</small>
+                    <strong>Everything organized</strong>
                   </span>
                 </div>
                 <div className="al-float al-float--b">
                   <Icon name="workflow" size={20} />
                   <span>
-                    <small>Purpose</small>
-                    <strong>Business-focused software</strong>
+                    <small>Daily work</small>
+                    <strong>Made simpler</strong>
                   </span>
                 </div>
                 <div className="al-float al-float--c">
@@ -1736,8 +1784,8 @@ export default function PublicWebsite() {
                     <Icon name="check" size={15} />
                   </span>
                   <span>
-                    <small>Approach</small>
-                    <strong>Built to connect</strong>
+                    <small>Growth</small>
+                    <strong>Ready when you are</strong>
                   </span>
                 </div>
               </div>
@@ -1752,11 +1800,11 @@ export default function PublicWebsite() {
                 eyebrow="About Asanlink"
                 title={
                   <>
-                    Connected software for{" "}
-                    <em className="al-serif-em">real operations.</em>
+                    Technology built around the way{" "}
+                    <em className="al-serif-em">your business works.</em>
                   </>
                 }
-                lead="Asanlink is a technology and software company focused on connected systems, business management platforms, and practical digital solutions."
+                lead="Every business has its own way of working. Asanlink builds software around your real processes, helping your team spend less time dealing with paperwork, scattered information, and repetitive tasks."
               />
             </div>
             <div className="al-stats">
@@ -1781,14 +1829,14 @@ export default function PublicWebsite() {
           <section className="al-section" id="capabilities">
             <div className="al-container">
               <Heading
-                eyebrow="Capabilities"
+                eyebrow="Solutions"
                 title={
                   <>
-                    Software shaped around{" "}
-                    <em className="al-serif-em">real operations.</em>
+                    Solutions built around{" "}
+                    <em className="al-serif-em">your business.</em>
                   </>
                 }
-                lead="Asanlink builds web applications, business management systems, custom software, and the APIs that connect them."
+                lead="Whether you need a complete business system, a custom application, or a better way to connect your existing tools, we build software around the way your business actually works."
               />
 
               <div className="al-bento">
@@ -1801,27 +1849,38 @@ export default function PublicWebsite() {
                   <span className="al-bento__icon">
                     <Icon name="workflow" size={21} />
                   </span>
-                  <h3 className="al-bento__title">Custom software solutions</h3>
+                  <h3 className="al-bento__title">
+                    Software built for the way you work
+                  </h3>
                   <p className="al-bento__desc">
-                    Purpose-built applications and business systems designed
-                    around clear requirements and practical workflows.
+                    We create software around your business processes, so your
+                    team gets the tools they actually need instead of adapting
+                    to a generic system.
                   </p>
                   <div className="al-flowviz" aria-hidden="true">
                     <div className="al-flowviz__node">
-                      <AppTile name="React" size={40} />
-                      <span>Interface</span>
-                    </div>
-                    <span className="al-wire" />
-                    <div className="al-flowviz__node">
-                      <span className="al-flowviz__core">
-                        <Icon name="link" size={20} />
+                      <span className="al-flowviz__core al-flowviz__core--soft">
+                        <Icon name="workflow" size={20} />
                       </span>
-                      <span>Asanlink</span>
+                      <span>Your needs</span>
                     </div>
                     <span className="al-wire" />
                     <div className="al-flowviz__node">
-                      <AppTile name="Django" size={40} />
-                      <span>Services</span>
+                      <span className="al-flowviz__core al-flowviz__core--brand">
+                        <img
+                          className="al-flowviz__logo"
+                          src={asanlinkLogoUrl}
+                          alt=""
+                        />
+                      </span>
+                      <span>Your system</span>
+                    </div>
+                    <span className="al-wire" />
+                    <div className="al-flowviz__node">
+                      <span className="al-flowviz__core al-flowviz__core--soft">
+                        <Icon name="chart" size={20} />
+                      </span>
+                      <span>Your business</span>
                     </div>
                   </div>
                 </article>
@@ -1837,23 +1896,23 @@ export default function PublicWebsite() {
                     <Icon name="bolt" size={21} />
                   </span>
                   <h3 className="al-bento__title">
-                    Business management systems
+                    Run your business in one place
                   </h3>
                   <p className="al-bento__desc">
-                    Coherent platforms for organizing operational workflows,
-                    records, and the work people manage every day.
+                    Manage sales, customers, employees, inventory, finances,
+                    operations, and reports from one organized system.
                   </p>
                   <div className="al-pulse" aria-hidden="true">
                     <i />
                     <i />
                     <i />
                     <span className="al-pulse__core">
-                      <Icon name="infinity" size={22} />
+                      <Icon name="layers" size={22} />
                     </span>
                   </div>
                   <div className="al-chiprow">
-                    <span className="al-chip">Practical workflows</span>
-                    <span className="al-chip">Clear interfaces</span>
+                    <span className="al-chip">One organized system</span>
+                    <span className="al-chip">Better visibility</span>
                   </div>
                 </article>
 
@@ -1866,10 +1925,12 @@ export default function PublicWebsite() {
                   <span className="al-bento__icon">
                     <Icon name="chart" size={21} />
                   </span>
-                  <h3 className="al-bento__title">Web applications</h3>
+                  <h3 className="al-bento__title">
+                    Easy-to-use web applications
+                  </h3>
                   <p className="al-bento__desc">
-                    Responsive interfaces that make complex business processes
-                    easier to understand and manage.
+                    Give your team simple tools they can access from computers,
+                    tablets, and phones — wherever they work.
                   </p>
                   <div className="al-bars" aria-hidden="true">
                     {[42, 68, 50, 84, 60, 92, 72, 55, 88, 64, 96, 78].map(
@@ -1880,12 +1941,13 @@ export default function PublicWebsite() {
                   </div>
                   <div className="al-chiprow">
                     <span className="al-chip">
-                      <Icon name="globe" size={12} /> Responsive experiences
+                      <Icon name="globe" size={12} /> Computers · Tablets ·
+                      Phones
                     </span>
                   </div>
                 </article>
 
-                {/* API integration */}
+                {/* Existing-system connections */}
                 <article
                   className="al-bento__cell al-bento__cell--wide"
                   data-reveal
@@ -1893,40 +1955,32 @@ export default function PublicWebsite() {
                   onPointerMove={trackPointer}
                 >
                   <span className="al-bento__icon">
-                    <Icon name="code" size={21} />
+                    <Icon name="swap" size={21} />
                   </span>
-                  <h3 className="al-bento__title">API-driven integration</h3>
+                  <h3 className="al-bento__title">
+                    Connect the systems you already use
+                  </h3>
                   <p className="al-bento__desc">
-                    REST APIs connect interfaces to business data through
-                    explicit, maintainable application boundaries.
+                    Already using different software? We can connect your
+                    systems so information moves between them without
+                    unnecessary manual work.
                   </p>
-                  <pre className="al-code">
-                    <span className="al-code__bar">
-                      <i style={{ background: "#FF5F57" }} />
-                      <i style={{ background: "#FEBC2E" }} />
-                      <i style={{ background: "#28C840" }} />
-                      <b>projects.js</b>
+                  <div className="al-connectviz" aria-hidden="true">
+                    <div className="al-connectviz__group">
+                      <span>Sales</span>
+                      <span>Customers</span>
+                    </div>
+                    <span className="al-wire" />
+                    <span className="al-connectviz__core">
+                      <img src={asanlinkLogoUrl} alt="" />
+                      <small>Asanlink</small>
                     </span>
-                    <code>
-                      <span className="tk-c">
-                        {"// Public project records from the Asanlink backend"}
-                      </span>
-                      {"\n"}
-                      <span className="tk-k">const</span>
-                      {" response = "}
-                      <span className="tk-k">await</span>{" "}
-                      <span className="tk-f">fetch</span>({"\n  "}
-                      <span className="tk-s">
-                        &quot;/api/public/v1/products/&quot;
-                      </span>
-                      {",\n"});{"\n\n"}
-                      <span className="tk-k">const</span>
-                      {" projects = "}
-                      <span className="tk-k">await</span>
-                      {" response."}
-                      <span className="tk-f">json</span>();
-                    </code>
-                  </pre>
+                    <span className="al-wire" />
+                    <div className="al-connectviz__group">
+                      <span>Finance</span>
+                      <span>Operations</span>
+                    </div>
+                  </div>
                 </article>
 
                 {/* Security */}
@@ -1939,22 +1993,22 @@ export default function PublicWebsite() {
                     <Icon name="shield" size={21} />
                   </span>
                   <h3 className="al-bento__title">
-                    Secure application foundations
+                    Keep your business information protected
                   </h3>
                   <p className="al-bento__desc">
-                    Authentication, role-based permissions, validation, and
-                    careful data handling support the systems that need them.
+                    Control who can access different parts of your system and
+                    keep important business information protected.
                   </p>
                   <div className="al-chiprow">
                     <span className="al-chip">
-                      <Icon name="shield" size={12} /> Authentication
+                      <Icon name="shield" size={12} /> Controlled access
                     </span>
-                    <span className="al-chip">Role-based access</span>
-                    <span className="al-chip">Data validation</span>
+                    <span className="al-chip">User permissions</span>
+                    <span className="al-chip">Protected data</span>
                   </div>
                 </article>
 
-                {/* Maintainable architecture */}
+                {/* Long-term adaptability */}
                 <article
                   className="al-bento__cell"
                   data-reveal
@@ -1962,18 +2016,18 @@ export default function PublicWebsite() {
                   onPointerMove={trackPointer}
                 >
                   <span className="al-bento__icon">
-                    <Icon name="code" size={21} />
+                    <Icon name="infinity" size={21} />
                   </span>
                   <h3 className="al-bento__title">
-                    Maintainable web architecture
+                    Built for the long term
                   </h3>
                   <p className="al-bento__desc">
-                    React interfaces, Django services, and REST APIs create
-                    clear boundaries between each part of a system.
+                    Your business will change. We build systems that can be
+                    improved, expanded, and adapted as your needs grow.
                   </p>
                   <div className="al-chiprow">
-                    <span className="al-chip al-chip--mono">
-                      React ↔ REST API ↔ Django
+                    <span className="al-chip">
+                      Flexible · Reliable · Ready to grow
                     </span>
                   </div>
                 </article>
@@ -1988,12 +2042,18 @@ export default function PublicWebsite() {
                   <span className="al-bento__icon">
                     <Icon name="globe" size={21} />
                   </span>
-                  <h3 className="al-bento__title">Designed to evolve</h3>
+                  <h3 className="al-bento__title">
+                    Ready to grow with your business
+                  </h3>
+                  <p className="al-bento__desc">
+                    Start with what you need today and add more capabilities as
+                    your business grows.
+                  </p>
                   <div className="al-upt">
-                    <span className="al-upt__num">Scalable</span>
+                    <span className="al-upt__num">Flexible</span>
                     <span className="al-upt__cap">
                       <Icon name="layers" size={12} />
-                      modular foundations for growing systems
+                      expand when your business is ready
                     </span>
                   </div>
                 </article>
@@ -2005,11 +2065,11 @@ export default function PublicWebsite() {
                   eyebrow="How we build"
                   title={
                     <>
-                      From real needs to{" "}
-                      <em className="al-serif-em">connected software.</em>
+                      Understand. Build.{" "}
+                      <em className="al-serif-em">Launch &amp; improve.</em>
                     </>
                   }
-                  lead="A clear path from understanding the workflow to delivering a practical, maintainable system."
+                  lead="A clear, collaborative path from understanding your business to delivering software that supports your team."
                 />
                 <div className="al-steps" data-reveal>
                   <article className="al-step">
@@ -2019,8 +2079,8 @@ export default function PublicWebsite() {
                     </span>
                     <h3 className="al-bento__title">Understand</h3>
                     <p>
-                      Define the business workflow, the people it serves, and
-                      the information the system must manage.
+                      We learn how your business works, what problems your team
+                      faces, and what you need the software to do.
                     </p>
                   </article>
                   <article className="al-step">
@@ -2030,8 +2090,8 @@ export default function PublicWebsite() {
                     </span>
                     <h3 className="al-bento__title">Build</h3>
                     <p>
-                      Shape the interface, backend, and API around those
-                      requirements with clear technical boundaries.
+                      We turn your needs into a simple, practical system
+                      designed around your daily work.
                     </p>
                   </article>
                   <article className="al-step">
@@ -2039,10 +2099,10 @@ export default function PublicWebsite() {
                     <span className="al-bento__icon">
                       <Icon name="bolt" size={20} />
                     </span>
-                    <h3 className="al-bento__title">Connect</h3>
+                    <h3 className="al-bento__title">Launch &amp; improve</h3>
                     <p>
-                      Bring the parts together into a coherent digital system
-                      that supports day-to-day work.
+                      We bring everything together and help make sure the system
+                      works smoothly for your team.
                     </p>
                   </article>
                 </div>
@@ -2058,11 +2118,11 @@ export default function PublicWebsite() {
                 eyebrow="Technology"
                 title={
                   <>
-                    A modern stack for{" "}
-                    <em className="al-serif-em">connected systems.</em>
+                    Built with{" "}
+                    <em className="al-serif-em">modern technology.</em>
                   </>
                 }
-                lead="Technologies used in Asanlink's current software include modern React interfaces, Django services, Python, and REST APIs."
+                lead="We use proven, modern technologies to build fast, reliable, secure, and maintainable software."
               />
               <div className="al-ints__stack" data-reveal>
                 <Marquee duration={46}>
@@ -2084,7 +2144,7 @@ export default function PublicWebsite() {
               </div>
               <div className="al-ints__more" data-reveal>
                 <a className="al-textlink" href="#projects">
-                  Explore the systems built with this stack
+                  See our solutions in action
                   <Icon name="arrow" size={15} />
                 </a>
               </div>
@@ -2108,12 +2168,14 @@ export default function PublicWebsite() {
                     Build with Asanlink
                   </span>
                   <h2 className="al-cta__title">
-                    Have a system that should{" "}
-                    <em className="al-serif-em">work better?</em>
+                    Have a business problem you&apos;d like to{" "}
+                    <em className="al-serif-em">solve?</em>
                   </h2>
                   <p className="al-cta__desc">
-                    Talk with Asanlink about a business workflow, a custom
-                    software system, or a connection between applications.
+                    Tell us what you&apos;re trying to improve. We&apos;ll help you find
+                    the right solution — whether you need a new system,
+                    improvements to an existing one, or a way to connect your
+                    tools.
                   </p>
                   <div
                     className="al-cta__form"
@@ -2123,7 +2185,7 @@ export default function PublicWebsite() {
                       className="al-btn al-btn--inverse al-btn--lg"
                       href="mailto:asanlinktech@gmail.com"
                     >
-                      Email Asanlink <Icon name="send" size={15} />
+                      Talk to Asanlink <Icon name="send" size={15} />
                     </a>
                   </div>
                   <p className="al-cta__hint">seamless connectivity</p>
@@ -2142,7 +2204,7 @@ export default function PublicWebsite() {
                     Connect with <em className="al-serif-em">Asanlink.</em>
                   </>
                 }
-                lead="For project questions, custom software discussions, or support, use the confirmed contact details below."
+                lead="Have a question, an idea, or a business problem you'd like to discuss? Get in touch with us."
               />
               <div className="al-contact">
                 {CONTACT_ITEMS.map((item, i) => {
@@ -2193,8 +2255,8 @@ export default function PublicWebsite() {
             <div className="al-footer__brand">
               <Brand />
               <p className="al-pcard__desc">
-                Connected software systems and practical digital solutions for
-                businesses and organizations.
+                Practical software solutions that help businesses work smarter,
+                stay organized, and grow.
               </p>
             </div>
             <nav className="al-footer__cols" aria-label="Footer">
