@@ -285,6 +285,44 @@ class Contribution(TimeStampedModel):
         return f"{self.member} contributed {self.currency} {self.amount}"
 
 
+class Earning(TimeStampedModel):
+    class Status(models.TextChoices):
+        RECORDED = "RECORDED", "Recorded"
+        VOIDED = "VOIDED", "Voided"
+
+    amount = models.DecimalField(max_digits=18, decimal_places=2)
+    currency = models.CharField(max_length=3, choices=Currency.choices)
+    date = models.DateField()
+    description = models.CharField(max_length=300)
+    source = models.CharField(max_length=160, blank=True)
+    project = models.CharField(max_length=160, blank=True)
+    product = models.CharField(max_length=160, blank=True)
+    notes = models.TextField(blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.RECORDED)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="finance_earnings_created",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="finance_earnings_updated",
+    )
+
+    class Meta:
+        ordering = ("-date", "-id")
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name="finance_earning_amount_positive"),
+        ]
+        indexes = [models.Index(fields=("currency", "date"))]
+
+    def __str__(self):
+        return f"{self.description} ({self.currency} {self.amount})"
+
+
 class Settlement(TimeStampedModel):
     class Status(models.TextChoices):
         OUTSTANDING = "OUTSTANDING", "Outstanding"

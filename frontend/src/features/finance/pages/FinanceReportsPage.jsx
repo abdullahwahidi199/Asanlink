@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, Download, WalletCards } from 'lucide-react'
+import { ArrowDown, ArrowUp, BanknoteArrowUp, Download, ReceiptText, WalletCards } from 'lucide-react'
 
 import PermissionGate from '../../../components/auth/PermissionGate'
 import { Badge, Button, FilterToolbar, PageHeader, Select, Table } from '../../../components/ui'
@@ -15,7 +15,8 @@ const initialFilters = { date_from: '', date_to: '', currency: '', project: '', 
 
 export default function FinanceReportsPage() {
   const [filters, setFilters] = useState(initialFilters)
-  const [currency, setCurrency] = useState('AFN')
+  const [chartCurrency, setChartCurrency] = useState('AFN')
+  const currency = filters.currency || chartCurrency
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -55,14 +56,12 @@ export default function FinanceReportsPage() {
 
   if (loading) return <FinanceLoading label="Building financial reports" />
   if (error) return <FinanceError message={error} onRetry={load} />
-  const moneyIn = Number(data.cash_flow.money_in[currency] || 0)
-  const moneyOut = Number(data.cash_flow.money_out[currency] || 0)
-  const net = moneyIn - moneyOut
+  const { summary, cash_flow: cashFlow } = data
   const groupData = data.expense_groups.filter((row) => row.currency === currency)
   const activeFilterCount = Object.entries(filters).filter(([key, value]) => value !== initialFilters[key]).length
 
   return <div className="page finance-page finance-reports-page">
-    <PageHeader variant="compact" title="Financial Reports" description="Understand member funding, spending trends, cash flow, and outstanding reimbursements." actions={<PermissionGate permission="finance.reports.export"><div className="split-actions"><Button variant="secondary" size="small" loading={exporting === 'csv'} onClick={() => exportReport('csv')}><Download size={15} />CSV</Button><Button size="small" loading={exporting === 'pdf'} onClick={() => exportReport('pdf')}><Download size={15} />PDF report</Button></div></PermissionGate>} />
+    <PageHeader variant="compact" title="Financial Reports" description="Review earnings, net revenue, spending, and member funding." actions={<PermissionGate permission="finance.reports.export"><div className="split-actions"><Button variant="secondary" size="small" loading={exporting === 'csv'} onClick={() => exportReport('csv')}><Download size={15} />CSV</Button><Button size="small" loading={exporting === 'pdf'} onClick={() => exportReport('pdf')}><Download size={15} />PDF report</Button></div></PermissionGate>} />
     <FilterToolbar activeCount={activeFilterCount} columns={6} onReset={() => setFilters(initialFilters)}>
       <label className={filters.date_from ? 'filter-control--active' : ''}><span>From</span><input className="input" name="date_from" type="date" value={filters.date_from} onChange={update} /></label>
       <label className={filters.date_to ? 'filter-control--active' : ''}><span>To</span><input className="input" name="date_to" type="date" value={filters.date_to} onChange={update} /></label>
@@ -71,10 +70,37 @@ export default function FinanceReportsPage() {
       <label className={filters.product ? 'filter-control--active' : ''}><span>Product</span><input className="input" name="product" value={filters.product} onChange={update} placeholder="All products" /></label>
       <Select className={filters.group_by !== initialFilters.group_by ? 'filter-control--active' : ''} label="Group by" name="group_by" value={filters.group_by} onChange={update}><option value="category">Category</option><option value="member">Member</option><option value="project">Project</option><option value="product">Product</option></Select>
     </FilterToolbar>
-    <div className="report-heading"><h2>Company cash position</h2><CurrencyToggle value={currency} onChange={setCurrency} /></div>
-    <section className="cash-flow-grid"><article className="cash-flow-card cash-flow-card--in"><span><ArrowDown size={18} /></span><div><small>Money in</small><strong>{formatMoney(moneyIn, currency)}</strong><p>Recorded contributions</p></div></article><article className="cash-flow-card cash-flow-card--out"><span><ArrowUp size={18} /></span><div><small>Money out</small><strong>{formatMoney(moneyOut, currency)}</strong><p>Company-funded expenses</p></div></article><article className="cash-flow-card cash-flow-card--net"><span><WalletCards size={18} /></span><div><small>Net cash flow</small><strong className={net < 0 ? 'money--negative' : 'money--positive'}>{formatMoney(net, currency)}</strong><p>Money in minus money out</p></div></article></section>
+    <div className="report-heading">
+      <h2>Revenue and expenses</h2>
+      {!filters.currency && <CurrencyToggle value={currency} onChange={setChartCurrency} />}
+    </div>
+    <section className="cash-flow-grid" aria-label="Revenue and expenses">
+      <ReportMetric icon={BanknoteArrowUp} tone="in" label="Company earnings" amount={summary.total_earnings[currency]} currency={currency} context="Recorded business income" />
+      <ReportMetric icon={ReceiptText} tone="out" label="Total company expenses" amount={summary.total_expenses[currency]} currency={currency} context="Approved, paid, and recorded spend" />
+      <ReportMetric icon={WalletCards} label="Net revenue" amount={summary.net_revenue[currency]} currency={currency} context="Earnings minus total company expenses" signed />
+    </section>
+    <div className="report-heading"><h2>Company cash position</h2></div>
+    <section className="cash-flow-grid" aria-label="Company cash position">
+      <ReportMetric icon={ArrowDown} tone="in" label="Money in" amount={cashFlow.money_in[currency]} currency={currency} context="Recorded earnings and contributions" />
+      <ReportMetric icon={ArrowUp} tone="out" label="Money out" amount={cashFlow.money_out[currency]} currency={currency} context="Company-funded expenses" />
+      <ReportMetric icon={WalletCards} label="Net cash flow" amount={summary.net_cash_flow[currency]} currency={currency} context="Money in minus money out" signed />
+    </section>
     <div className="finance-grid"><section className="panel finance-panel"><PanelHeader title="Monthly spending trend" text={`Recorded spending in ${currency}`} /><div className="finance-panel__body"><TrendLine data={data.monthly_spending} currency={currency} /></div></section><section className="panel finance-panel"><PanelHeader title={`Expenses by ${filters.group_by}`} text={`Current report scope · ${currency}`} /><div className="finance-panel__body"><CategoryBars data={groupData} currency={currency} /></div></section></div>
     <section className="panel finance-panel"><PanelHeader title="Founder contribution report" text="Funding composition and contribution share, never converted across currencies" /><Table columns={founderColumns} data={data.founders} /></section>
     <section className="panel finance-panel"><PanelHeader title="Outstanding reimbursement report" text="Export-ready member owed and receivable positions" /><Table columns={reimbursementColumns} data={data.reimbursements} /></section>
   </div>
+}
+
+function ReportMetric({ icon: Icon, tone = 'net', label, amount, currency, context, signed = false }) {
+  const amountClass = signed && Number(amount) < 0 ? 'money--negative' : signed && Number(amount) > 0 ? 'money--positive' : ''
+  return (
+    <article className={`cash-flow-card cash-flow-card--${tone}`}>
+      <span><Icon size={18} /></span>
+      <div>
+        <small>{label}</small>
+        <strong className={amountClass}>{formatMoney(amount, currency)}</strong>
+        <p>{context}</p>
+      </div>
+    </article>
+  )
 }

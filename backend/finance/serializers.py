@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from .models import Contribution, Expense, ExpenseCategory, ExpenseEvent, RecurringExpense, Settlement
+from .models import Contribution, Earning, Expense, ExpenseCategory, ExpenseEvent, RecurringExpense, Settlement
 
 
 User = get_user_model()
@@ -134,6 +134,25 @@ class ContributionSerializer(PositiveAmountMixin, serializers.ModelSerializer):
         attrs = super().validate(attrs)
         if self.instance and self.instance.status == Contribution.Status.VOIDED:
             raise serializers.ValidationError("Voided contributions cannot be edited.")
+        return attrs
+
+
+class EarningSerializer(PositiveAmountMixin, serializers.ModelSerializer):
+    created_by = FinanceMemberSerializer(read_only=True)
+    updated_by = FinanceMemberSerializer(read_only=True)
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta:
+        model = Earning
+        fields = (
+            "id", "amount", "currency", "date", "description", "source", "project", "product",
+            "notes", "status", "status_display", "created_by", "updated_by", "created_at", "updated_at",
+        )
+        read_only_fields = ("id", "status", "created_by", "updated_by", "created_at", "updated_at")
+
+    def validate(self, attrs):
+        if self.instance and self.instance.status == Earning.Status.VOIDED:
+            raise serializers.ValidationError("Voided earnings cannot be edited.")
         return attrs
 
 

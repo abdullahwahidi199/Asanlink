@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
-import { BarChart3, CalendarClock, HandCoins, Landmark, ListChecks, ReceiptText, Scale } from 'lucide-react'
+import { BanknoteArrowUp, BarChart3, CalendarClock, HandCoins, Landmark, ListChecks, ReceiptText, Scale } from 'lucide-react'
 
 import PermissionGate from '../../components/auth/PermissionGate'
 
 const links = [
   { to: '/finance', end: true, label: 'Overview', icon: Landmark },
   { to: '/finance/transactions', label: 'Transactions', icon: ListChecks },
+  { to: '/finance/earnings', label: 'Earnings', icon: BanknoteArrowUp },
   { to: '/finance/expenses', label: 'Expenses', icon: ReceiptText },
   { to: '/finance/contributions', label: 'Contributions', icon: HandCoins },
   { to: '/finance/settlements', label: 'Settlements', icon: Scale, permission: 'finance.settlements.view' },
