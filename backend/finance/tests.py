@@ -10,7 +10,7 @@ from accounts.constants import ADMIN_ROLE_NAME
 from accounts.models import Role, User
 from accounts.services import seed_authorization
 
-from .models import Contribution, Expense, ExpenseCategory, ExpenseEvent, RecurringExpense, Settlement
+from .models import Contribution, Earning, Expense, ExpenseCategory, ExpenseEvent, RecurringExpense, Settlement
 from .services import calculate_member_balances, dashboard_data, generate_due_expenses, settlement_recommendations
 
 
@@ -256,3 +256,111 @@ class FinanceAPITests(APITestCase):
         report = self.client.get(reverse("finance-reports"), {"project": "Alpha", "group_by": "project"})
         self.assertEqual(report.status_code, status.HTTP_200_OK, report.data)
         self.assertEqual(report.data["expense_groups"], [{"key": "Alpha", "label": "Alpha", "currency": "AFN", "amount": "40.00"}])
+
+    def test_earnings_permissions_and_audited_corrections(self):
+        list_url = reverse("finance-earning-list")
+        payload = {
+            "amount": "125.50", "currency": "USD", "date": "2026-08-15",
+            "description": "Website payment", "source": "Example client",
+        }
+        self.client.force_authenticate(self.restricted)
+        self.assertEqual(self.client.get(list_url).status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(self.client.post(list_url, payload, format="json").status_code, status.HTTP_403_FORBIDDEN)
+
+        self.client.force_authenticate(self.abdullah)
+        invalid = self.client.post(list_url, {**payload, "amount": "0.00"}, format="json")
+        self.assertEqual(invalid.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("amount", invalid.data["error"]["details"])
+
+        created = self.client.post(list_url, {**payload, "status": "VOIDED"}, format="json")
+        self.assertEqual(created.status_code, status.HTTP_201_CREATED, created.data)
+        self.assertEqual(created.data["status"], Earning.Status.RECORDED)
+        self.assertEqual(created.data["created_by"]["id"], self.abdullah.pk)
+        earning_id = created.data["id"]
+        detail_url = reverse("finance-earning-detail", args=(earning_id,))
+
+        self.client.force_authenticate(self.admin)
+        edited = self.client.patch(detail_url, {"amount": "150.25"}, format="json")
+        self.assertEqual(edited.status_code, status.HTTP_200_OK, edited.data)
+        self.assertEqual(edited.data["updated_by"]["id"], self.admin.pk)
+        self.assertEqual(dashboard_data()["summary"]["net_revenue"]["USD"], "150.25")
+
+        void_url = reverse("finance-earning-void", args=(earning_id,))
+        voided = self.client.post(void_url)
+        self.assertEqual(voided.status_code, status.HTTP_200_OK)
+        self.assertEqual(voided.data["status"], Earning.Status.VOIDED)
+        self.assertEqual(self.client.post(void_url).data["updated_at"], voided.data["updated_at"])
+        self.assertEqual(
+            self.client.patch(detail_url, {"amount": "199.00"}, format="json").status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+        self.assertEqual(dashboard_data()["summary"]["net_revenue"]["USD"], "0.00")
+        self.assertEqual(self.client.get(list_url, {"status": "VOIDED"}).data["count"], 1)
+
+    def test_net_revenue_uses_recorded_earnings_and_recognized_expenses_in_each_currency(self):
+        scope = {"project": "Alpha", "product": "Platform", "date": date(2026, 8, 15)}
+        Earning.objects.bulk_create([
+            Earning(currency="USD", amount=Decimal("500.50"), description="August work", **scope),
+            Earning(currency="AFN", amount=Decimal("25.00"), description="Local sale", **scope),
+            Earning(
+                currency="USD", amount=Decimal("999.00"), description="Duplicate",
+                status=Earning.Status.VOIDED, **scope,
+            ),
+            Earning(
+                currency="USD", amount=Decimal("110.00"), description="Different project",
+                project="Beta", product="Platform", date=scope["date"],
+            ),
+            Earning(
+                currency="USD", amount=Decimal("220.00"), description="Different product",
+                project="Alpha", product="Services", date=scope["date"],
+            ),
+            Earning(
+                currency="USD", amount=Decimal("330.00"), description="Prior month",
+                project="Alpha", product="Platform", date=date(2026, 7, 15),
+            ),
+        ])
+        Contribution.objects.create(
+            member=self.abdullah, amount=Decimal("1000"), currency="USD", date=scope["date"],
+            description="Founder investment",
+        )
+        self.create_final_expense(amount=Decimal("100"), status=Expense.Status.APPROVED, **scope)
+        self.create_final_expense(
+            amount=Decimal("50.25"), payment_source=Expense.PaymentSource.PERSONAL,
+            status=Expense.Status.RECORDED, **scope,
+        )
+        self.create_final_expense(amount=Decimal("30.00"), currency="AFN", **scope)
+        self.create_final_expense(amount=Decimal("777"), status=Expense.Status.DRAFT, **scope)
+
+        params = {"project": "alpha", "product": "Platform", "date_from": "2026-08-01", "date_to": "2026-08-31"}
+        dashboard = self.client.get(reverse("finance-dashboard"), params)
+        report = self.client.get(reverse("finance-reports"), params)
+        self.assertEqual(dashboard.status_code, status.HTTP_200_OK, dashboard.data)
+        self.assertEqual(report.status_code, status.HTTP_200_OK, report.data)
+        self.assertEqual(dashboard.data["summary"], report.data["summary"])
+        self.assertEqual(report.data["summary"]["total_earnings"], {"AFN": "25.00", "USD": "500.50"})
+        self.assertEqual(report.data["summary"]["net_revenue"], {"AFN": "-5.00", "USD": "350.25"})
+        self.assertEqual(report.data["summary"]["net_cash_flow"]["USD"], "1400.50")
+        self.assertEqual(report.data["cash_flow"]["money_in"]["USD"], "1500.50")
+        self.assertEqual(report.data["cash_flow"]["money_out"]["USD"], "100.00")
+        self.assertEqual(len(report.data["founders"]), 1)
+        self.assertEqual(report.data["founders"][0]["contributions"], "1000.00")
+
+    def test_earning_is_searchable_and_exportable_without_a_member(self):
+        earning = Earning.objects.create(
+            amount=Decimal("55.00"), currency="USD", date=date(2026, 8, 15),
+            description="Website payment", source="Example client",
+        )
+        filters = {"search": "Example client"}
+        entries = self.client.get(reverse("finance-earning-list"), filters)
+        self.assertEqual(entries.data["results"][0]["id"], earning.pk)
+
+        filters["type"] = "EARNING"
+        ledger = self.client.get(reverse("finance-transactions"), filters)
+        self.assertEqual(ledger.data["count"], 1)
+        self.assertEqual(ledger.data["results"][0]["record_id"], earning.pk)
+        self.assertIsNone(ledger.data["results"][0]["member"])
+
+        csv_file = self.client.get(reverse("finance-export"), {**filters, "export_format": "csv"})
+        self.assertContains(csv_file, "EARNING,,Website payment")
+        pdf_file = self.client.get(reverse("finance-export"), {**filters, "export_format": "pdf"})
+        self.assertContains(pdf_file, b"Website payment")

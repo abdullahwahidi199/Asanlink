@@ -11,7 +11,7 @@ from django.db.models.functions import TruncMonth, TruncYear
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from .models import Contribution, Currency, Expense, ExpenseEvent, RecurringExpense, Settlement
+from .models import Contribution, Currency, Earning, Expense, ExpenseEvent, RecurringExpense, Settlement
 
 
 ZERO = Decimal("0.00")
@@ -100,6 +100,25 @@ def filter_contributions(queryset, params, *, include_search=True):
             | Q(member__username__icontains=search)
             | Q(member__first_name__icontains=search)
             | Q(member__last_name__icontains=search)
+        )
+    return queryset
+
+
+def filter_earnings(queryset, params, *, include_search=True):
+    if params.get("member") or params.get("category") or params.get("payment_source"):
+        return queryset.none()
+    queryset = _date_filters(queryset, params)
+    for parameter in ("currency", "status", "project", "product"):
+        if params.get(parameter):
+            queryset = queryset.filter(**{f"{parameter}__iexact": params[parameter]})
+    if include_search and params.get("search"):
+        search = params["search"].strip()
+        queryset = queryset.filter(
+            Q(description__icontains=search)
+            | Q(source__icontains=search)
+            | Q(project__icontains=search)
+            | Q(product__icontains=search)
+            | Q(notes__icontains=search)
         )
     return queryset
 
@@ -362,6 +381,27 @@ def filtered_transactions(params=None):
                 "payment_source": "INFLOW",
                 "detail_url": "",
             })
+    if requested_type in ("", "EARNING"):
+        for earning in filter_earnings(Earning.objects.all(), params):
+            rows.append({
+                "id": f"earning-{earning.pk}",
+                "record_id": earning.pk,
+                "date": earning.date.isoformat(),
+                "created_at": earning.created_at.isoformat(),
+                "type": "EARNING",
+                "member": None,
+                "source": earning.source,
+                "description": earning.description,
+                "category": "Company earnings",
+                "category_id": None,
+                "project": earning.project,
+                "product": earning.product,
+                "amount": money(earning.amount),
+                "currency": earning.currency,
+                "status": earning.status,
+                "payment_source": "INFLOW",
+                "detail_url": "",
+            })
     if requested_type in ("", "SETTLEMENT") and not (params.get("category") or params.get("project") or params.get("product") or params.get("payment_source")):
         settlements = filter_settlements(
             Settlement.objects.select_related("payer", "receiver"), params
@@ -401,14 +441,11 @@ def _monthly_spending(expenses):
     ]
 
 
-def dashboard_data(filters=None):
-    filters = filters or {}
-    expenses = filter_expenses(
-        Expense.objects.filter(status__in=FINANCIAL_EXPENSE_STATUSES), filters, include_search=False
+def _finance_summary(expenses, contributions, filters):
+    earnings = filter_earnings(
+        Earning.objects.filter(status=Earning.Status.RECORDED), filters, include_search=False
     )
-    contributions = filter_contributions(
-        Contribution.objects.filter(status=Contribution.Status.RECORDED), filters, include_search=False
-    )
+    total_earnings = money_totals(earnings.values("currency").annotate(total=Sum("amount")))
     total_contributions = money_totals(contributions.values("currency").annotate(total=Sum("amount")))
     total_expenses = money_totals(expenses.values("currency").annotate(total=Sum("amount")))
     personal_expenses = money_totals(
@@ -417,14 +454,43 @@ def dashboard_data(filters=None):
     company_expenses = money_totals(
         expenses.filter(payment_source=Expense.PaymentSource.COMPANY).values("currency").annotate(total=Sum("amount"))
     )
-    recommendations = settlement_recommendations(filters)
+    amounts = {
+        "cash_inflow": {},
+        "net_cash_flow": {},
+        "net_revenue": {},
+    }
+    for currency in Currency.values:
+        earning_amount = Decimal(total_earnings[currency])
+        cash_inflow = earning_amount + Decimal(total_contributions[currency])
+        amounts["cash_inflow"][currency] = money(cash_inflow)
+        amounts["net_cash_flow"][currency] = money(cash_inflow - Decimal(company_expenses[currency]))
+        amounts["net_revenue"][currency] = money(earning_amount - Decimal(total_expenses[currency]))
+    return {
+        "total_earnings": total_earnings,
+        "total_contributions": total_contributions,
+        "total_expenses": total_expenses,
+        "personal_expenses": personal_expenses,
+        "company_expenses": company_expenses,
+        **amounts,
+    }
+
+
+def _outstanding_settlements(recommendations):
     outstanding = {currency: ZERO for currency in Currency.values}
     for item in recommendations:
         outstanding[item["currency"]] += Decimal(item["amount"])
-    net_cash_flow = {
-        currency: money(Decimal(total_contributions[currency]) - Decimal(company_expenses[currency]))
-        for currency in Currency.values
-    }
+    return {currency: money(value) for currency, value in outstanding.items()}
+
+
+def dashboard_data(filters=None):
+    filters = filters or {}
+    expenses = filter_expenses(
+        Expense.objects.filter(status__in=FINANCIAL_EXPENSE_STATUSES), filters, include_search=False
+    )
+    contributions = filter_contributions(
+        Contribution.objects.filter(status=Contribution.Status.RECORDED), filters, include_search=False
+    )
+    recommendations = settlement_recommendations(filters)
     category_rows = expenses.values("category_id", "category__name", "category__color", "currency").annotate(total=Sum("amount"))
     categories = defaultdict(lambda: {"totals": {currency: ZERO for currency in Currency.values}})
     for row in category_rows:
@@ -439,12 +505,8 @@ def dashboard_data(filters=None):
     return {
         "currencies": list(Currency.values),
         "summary": {
-            "total_contributions": total_contributions,
-            "total_expenses": total_expenses,
-            "personal_expenses": personal_expenses,
-            "company_expenses": company_expenses,
-            "outstanding_settlements": {currency: money(value) for currency, value in outstanding.items()},
-            "net_cash_flow": net_cash_flow,
+            **_finance_summary(expenses, contributions, filters),
+            "outstanding_settlements": _outstanding_settlements(recommendations),
         },
         "founders": calculate_member_balances(filters),
         "settlements": recommendations,
@@ -492,28 +554,29 @@ def build_reports(params=None):
     paid_settlements = filter_settlements(
         Settlement.objects.filter(status__in=(Settlement.Status.PARTIAL, Settlement.Status.PAID)), params, include_search=False
     )
+    founders = calculate_member_balances(params)
+    summary = _finance_summary(expenses, contributions, params)
+    summary["outstanding_settlements"] = _outstanding_settlements(settlement_recommendations(params))
     reimbursement_status = []
-    for row in calculate_member_balances(params):
+    for row in founders:
         reimbursement_status.append({
             **row,
             "settlement_status": "OUTSTANDING" if Decimal(row["settlement_amount"]) else "SETTLED",
         })
 
     return {
-        "summary": dashboard_data(params)["summary"],
-        "founders": calculate_member_balances(params),
+        "summary": summary,
+        "founders": founders,
         "monthly_spending": _monthly_spending(expenses),
         "annual_spending": [
             {"year": year, **{currency: money(value) for currency, value in totals.items()}}
             for year, totals in sorted(annual.items())
         ],
         "expense_groups": grouped,
-        "contribution_totals": money_totals(contributions.values("currency").annotate(total=Sum("amount"))),
+        "contribution_totals": summary["total_contributions"],
         "cash_flow": {
-            "money_in": money_totals(contributions.values("currency").annotate(total=Sum("amount"))),
-            "money_out": money_totals(
-                expenses.filter(payment_source=Expense.PaymentSource.COMPANY).values("currency").annotate(total=Sum("amount"))
-            ),
+            "money_in": summary["cash_inflow"],
+            "money_out": summary["company_expenses"],
         },
         "reimbursements": reimbursement_status,
         "recorded_settlements": paid_settlements.count(),
@@ -624,7 +687,7 @@ def csv_from_transactions(rows):
     writer.writerow(("Date", "Type", "Member", "Description", "Category", "Project", "Product", "Amount", "Currency", "Status"))
     for row in rows:
         writer.writerow(tuple(_csv_safe(value) for value in (
-            row["date"], row["type"], row["member"]["full_name"], row["description"], row["category"],
+            row["date"], row["type"], (row["member"] or {}).get("full_name"), row["description"], row["category"],
             row["project"], row["product"], row["amount"], row["currency"], row["status"],
         )))
     return output.getvalue()

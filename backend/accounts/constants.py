@@ -232,6 +232,20 @@ PERMISSION_DEFINITIONS = (
         "action": "edit",
     },
     {
+        "name": "Create earnings",
+        "codename": "finance.earnings.create",
+        "description": "Record company earnings.",
+        "module": "finance.earnings",
+        "action": "create",
+    },
+    {
+        "name": "Edit earnings",
+        "codename": "finance.earnings.edit",
+        "description": "Edit or void company earnings.",
+        "module": "finance.earnings",
+        "action": "edit",
+    },
+    {
         "name": "View settlements",
         "codename": "finance.settlements.view",
         "description": "View member balances and settlement recommendations.",
@@ -285,6 +299,8 @@ DEFAULT_ROLE_PERMISSIONS = {
         "finance.expenses.submit",
         "finance.contributions.create",
         "finance.contributions.edit",
+        "finance.earnings.create",
+        "finance.earnings.edit",
         "finance.settlements.view",
         "finance.reports.view",
         "finance.reports.export",
@@ -296,6 +312,7 @@ DEFAULT_ROLE_PERMISSIONS = {
         "finance.expenses.create",
         "finance.expenses.submit",
         "finance.contributions.create",
+        "finance.earnings.create",
     ),
 }
 

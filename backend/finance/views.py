@@ -14,10 +14,11 @@ from rest_framework.views import APIView
 
 from accounts.authorization import HasSystemPermission, require_permission
 
-from .models import Contribution, Expense, ExpenseCategory, ExpenseEvent, RecurringExpense, Settlement
+from .models import Contribution, Earning, Expense, ExpenseCategory, ExpenseEvent, RecurringExpense, Settlement
 from .pdf import render_transactions_pdf
 from .serializers import (
     ContributionSerializer,
+    EarningSerializer,
     ExpenseCategorySerializer,
     ExpenseSerializer,
     ExpenseTransitionSerializer,
@@ -31,6 +32,7 @@ from .services import (
     csv_from_transactions,
     dashboard_data,
     filter_contributions,
+    filter_earnings,
     filter_expenses,
     filter_settlements,
     filtered_transactions,
@@ -159,6 +161,51 @@ class ContributionViewSet(viewsets.ModelViewSet):
         contribution.updated_by = request.user
         contribution.save(update_fields=("status", "updated_by", "updated_at"))
         return Response(self.get_serializer(contribution).data)
+
+
+class EarningViewSet(viewsets.ModelViewSet):
+    queryset = Earning.objects.all()
+    serializer_class = EarningSerializer
+    permission_classes = (IsAuthenticated, HasSystemPermission)
+    http_method_names = ("get", "post", "patch", "head", "options")
+    permission_map = {
+        "list": "finance.view",
+        "retrieve": "finance.view",
+        "create": ("finance.view", "finance.earnings.create"),
+        "partial_update": ("finance.view", "finance.earnings.edit"),
+        "void": ("finance.view", "finance.earnings.edit"),
+    }
+    ordering_fields = ("date", "amount", "created_at", "updated_at")
+    ordering = ("-date", "-id")
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.action in ("partial_update", "void"):
+            return queryset.select_for_update()
+        queryset = queryset.select_related("created_by", "updated_by")
+        if self.action == "list":
+            return filter_earnings(queryset, self.request.query_params)
+        return queryset
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user, updated_by=self.request.user)
+
+    @transaction.atomic
+    def partial_update(self, request, *args, **kwargs):
+        return super().partial_update(request, *args, **kwargs)
+
+    def perform_update(self, serializer):
+        serializer.save(updated_by=self.request.user)
+
+    @action(detail=True, methods=("post",))
+    @transaction.atomic
+    def void(self, request, pk=None):
+        earning = self.get_object()
+        if earning.status != Earning.Status.VOIDED:
+            earning.status = Earning.Status.VOIDED
+            earning.updated_by = request.user
+            earning.save(update_fields=("status", "updated_by", "updated_at"))
+        return Response(self.get_serializer(earning).data)
 
 
 class SettlementViewSet(viewsets.ModelViewSet):

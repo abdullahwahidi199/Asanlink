@@ -35,9 +35,10 @@ def render_transactions_pdf(rows, metadata):
             "0 -10 Td", "(----------------------------------------------------------------------------------------------------) Tj",
         ]
         for row in chunk:
+            member = (row['member'] or {}).get('full_name', '')
             line = (
                 f"{row['date'][:10]:10}  {row['type'][:12]:12}  "
-                f"{row['member']['full_name'][:20]:20}  {row['description'][:35]:35}  "
+                f"{member[:20]:20}  {row['description'][:35]:35}  "
                 f"{row['currency']} {row['amount']:>11}  {row['status'][:12]}"
             )
             commands.extend(("0 -15 Td", f"({_escape_pdf_text(line)}) Tj"))

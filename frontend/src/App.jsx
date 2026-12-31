@@ -15,6 +15,7 @@ import UsersPage from './pages/UsersPage'
 import FinanceLayout from './features/finance/FinanceLayout'
 import FinanceOverviewPage from './features/finance/pages/FinanceOverviewPage'
 import TransactionsPage from './features/finance/pages/TransactionsPage'
+import EarningsPage from './features/finance/pages/EarningsPage'
 import ExpensesPage from './features/finance/pages/ExpensesPage'
 import ExpenseDetailPage from './features/finance/pages/ExpenseDetailPage'
 import ContributionsPage from './features/finance/pages/ContributionsPage'
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="finance" element={<ProtectedRoute permission="finance.view"><FinanceLayout /></ProtectedRoute>}>
             <Route index element={<FinanceOverviewPage />} />
             <Route path="transactions" element={<TransactionsPage />} />
+            <Route path="earnings" element={<EarningsPage />} />
             <Route path="expenses" element={<ExpensesPage />} />
             <Route path="expenses/:expenseId" element={<ExpenseDetailPage />} />
             <Route path="contributions" element={<ContributionsPage />} />

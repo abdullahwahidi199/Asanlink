@@ -72,6 +72,24 @@ const financeService = {
       return data
     },
   },
+  earnings: {
+    async list(params = {}, signal) {
+      const { data } = await api.get('finance/earnings/', { params: compactParams(params), signal })
+      return data
+    },
+    async create(payload) {
+      const { data } = await api.post('finance/earnings/', payload)
+      return data
+    },
+    async update(id, payload) {
+      const { data } = await api.patch(`finance/earnings/${id}/`, payload)
+      return data
+    },
+    async void(id) {
+      const { data } = await api.post(`finance/earnings/${id}/void/`)
+      return data
+    },
+  },
   contributions: {
     async list(params = {}) {
       const { data } = await api.get('finance/contributions/', { params: compactParams(params) })

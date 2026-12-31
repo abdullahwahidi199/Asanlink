@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowRight, BanknoteArrowDown, Download, HandCoins, Plus, ReceiptText, Scale } from 'lucide-react'
+import { ArrowRight, BanknoteArrowDown, BanknoteArrowUp, Download, HandCoins, Plus, ReceiptText, Scale, WalletCards } from 'lucide-react'
 import { Link } from 'react-router'
 
 import PermissionGate from '../../../components/auth/PermissionGate'
@@ -8,6 +8,7 @@ import { useToast } from '../../../context/ToastContext'
 import { getApiError } from '../../../services/errorService'
 import financeService from '../../../services/financeService'
 import ContributionForm from '../components/ContributionForm'
+import EarningForm from '../components/EarningForm'
 import ExpenseForm from '../components/ExpenseForm'
 import { CategoryBars, SpendingBars } from '../components/FinanceCharts'
 import { FinanceError, FinanceLoading } from '../components/FinanceStates'
@@ -30,6 +31,7 @@ export default function FinanceOverviewPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [currency, setCurrency] = useState('AFN')
+  const [earningOpen, setEarningOpen] = useState(false)
   const [expenseOpen, setExpenseOpen] = useState(false)
   const [contributionOpen, setContributionOpen] = useState(false)
   const [exporting, setExporting] = useState(false)
@@ -57,11 +59,33 @@ export default function FinanceOverviewPage() {
 
   return (
     <div className="page finance-page">
-      <PageHeader eyebrow="Financial command center" title="Company Finance" description="Track company expenses, contributions, settlements, and financial performance." actions={<><PermissionGate permission="finance.reports.export"><Button variant="secondary" loading={exporting} onClick={exportReport}><Download size={17} />Export report</Button></PermissionGate><PermissionGate permission="finance.contributions.create"><Button variant="secondary" onClick={() => setContributionOpen(true)}><HandCoins size={17} />Add contribution</Button></PermissionGate><PermissionGate permission="finance.expenses.create"><Button onClick={() => setExpenseOpen(true)}><Plus size={17} />Add expense</Button></PermissionGate></>} />
+      <PageHeader
+        eyebrow="Financial command center"
+        title="Company Finance"
+        description="Track company earnings, expenses, contributions, and settlements."
+        actions={
+          <>
+            <PermissionGate permission="finance.reports.export">
+              <Button variant="secondary" loading={exporting} onClick={exportReport}><Download size={17} />Export report</Button>
+            </PermissionGate>
+            <PermissionGate permission="finance.contributions.create">
+              <Button variant="secondary" onClick={() => setContributionOpen(true)}><HandCoins size={17} />Add contribution</Button>
+            </PermissionGate>
+            <PermissionGate permission="finance.expenses.create">
+              <Button variant="secondary" onClick={() => setExpenseOpen(true)}><Plus size={17} />Add expense</Button>
+            </PermissionGate>
+            <PermissionGate permission="finance.earnings.create">
+              <Button onClick={() => setEarningOpen(true)}><Plus size={17} />Add earning</Button>
+            </PermissionGate>
+          </>
+        }
+      />
 
       <section className="finance-kpis" aria-label="Financial summary">
+        <Kpi icon={BanknoteArrowUp} tone="success" label="Company earnings" totals={data.summary.total_earnings} context="Recorded business income" />
+        <Kpi icon={ReceiptText} tone="danger" label="Total company expenses" totals={data.summary.total_expenses} context="Approved, paid, and recorded spend" />
+        <Kpi icon={WalletCards} tone="info" label="Net revenue" totals={data.summary.net_revenue} context="Earnings minus total company expenses" signed />
         <Kpi icon={HandCoins} tone="success" label="Total contributions" totals={data.summary.total_contributions} context="Money added to company funds" />
-        <Kpi icon={ReceiptText} tone="danger" label="Total company expenses" totals={data.summary.total_expenses} context="Approved and recorded spend" />
         <Kpi icon={BanknoteArrowDown} tone="info" label="Personal expenses" totals={data.summary.personal_expenses} context="Paid directly by members" />
         <Kpi icon={Scale} tone="warning" label="Outstanding settlements" totals={data.summary.outstanding_settlements} context="Recommended member transfers" />
       </section>
@@ -75,17 +99,18 @@ export default function FinanceOverviewPage() {
 
       <div className="finance-grid">
         <section className="panel finance-panel"><PanelHeader title="Biggest expense categories" text={`Category distribution in ${currency}`} /><div className="finance-panel__body"><CategoryBars data={data.category_spending} currency={currency} /></div></section>
-        <section className="panel finance-panel"><PanelHeader title="Recent transactions" text="Latest activity across the ledger" action={<Link className="text-link" to="/finance/transactions">Open ledger <ArrowRight size={14} /></Link>} /><div className="recent-list">{transactions.map((item) => <div className="recent-row" key={item.id}><span className={`transaction-mark transaction-mark--${item.type.toLowerCase()}`}><ReceiptText size={16} /></span><div><strong>{item.description}</strong><span>{item.member.full_name} · {formatDate(item.date)}</span></div><div><strong>{formatMoney(item.amount, item.currency)}</strong><Badge tone={typeTone(item.type)}>{item.type.toLowerCase()}</Badge></div></div>)}{!transactions.length && <div className="inline-empty inline-empty--center"><span>◇</span><div><strong>No transactions yet</strong><p>Your ledger activity will appear here.</p></div></div>}</div></section>
+        <section className="panel finance-panel"><PanelHeader title="Recent transactions" text="Latest activity across the ledger" action={<Link className="text-link" to="/finance/transactions">Open ledger <ArrowRight size={14} /></Link>} /><div className="recent-list">{transactions.map((item) => <div className="recent-row" key={item.id}><span className={`transaction-mark transaction-mark--${item.type.toLowerCase()}`}><ReceiptText size={16} /></span><div><strong>{item.description}</strong><span>{item.member?.full_name || item.source || 'Company earnings'} · {formatDate(item.date)}</span></div><div><strong>{formatMoney(item.amount, item.currency)}</strong><Badge tone={typeTone(item.type)}>{item.type.toLowerCase()}</Badge></div></div>)}{!transactions.length && <div className="inline-empty inline-empty--center"><span>◇</span><div><strong>No transactions yet</strong><p>Your ledger activity will appear here.</p></div></div>}</div></section>
       </div>
 
+      {earningOpen && <EarningForm onClose={() => setEarningOpen(false)} onSaved={() => { setEarningOpen(false); load() }} />}
       <ExpenseForm open={expenseOpen} members={members} categories={categories} onClose={() => setExpenseOpen(false)} onSaved={() => { setExpenseOpen(false); load() }} />
       <ContributionForm open={contributionOpen} members={members} onClose={() => setContributionOpen(false)} onSaved={() => { setContributionOpen(false); load() }} />
     </div>
   )
 }
 
-function Kpi({ icon: KpiIcon, tone, label, totals, context }) {
-  return <article className={`finance-kpi finance-kpi--${tone}`}><div className="finance-kpi__top"><span className="finance-kpi__icon"><KpiIcon size={19} /></span><span>{label}</span></div><MoneyStack totals={totals} /><small>{context}</small></article>
+function Kpi({ icon: KpiIcon, tone, label, totals, context, signed = false }) {
+  return <article className={`finance-kpi finance-kpi--${tone}`}><div className="finance-kpi__top"><span className="finance-kpi__icon"><KpiIcon size={19} /></span><span>{label}</span></div><MoneyStack totals={totals} signed={signed} /><small>{context}</small></article>
 }
 
 export function PanelHeader({ title, text, action }) {
