@@ -1,0 +1,197 @@
+@import '@fontsource/ubuntu/latin-300.css';
+
+.site-footer {
+  --focus: var(--footer-accent);
+  --logo-size: 1.5rem;
+  --primary: var(--footer-accent);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--footer-bg);
+  color: var(--footer-text);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+/* Static crop of the hero's globe.js canvas fallback, tinted for navy. */
+.site-footer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 40rem;
+  aspect-ratio: 12 / 7;
+  left: calc(50% + min(23vw, 20rem));
+  top: 50%;
+  transform: translateY(-50%);
+  mask: url('./footer-globe.png') center / contain no-repeat;
+  background: radial-gradient(ellipse 65% 50% at 65% 50%, var(--footer-accent) 20%, transparent);
+  opacity: .11;
+}
+
+.site-footer .container { max-width: var(--solutions-grid-max); }
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.55fr .72fr 1.26fr .6fr;
+  align-items: start;
+  gap: 2rem min(6vw, 6rem);
+  padding-block: clamp(4rem, 5.75vw, 5rem) clamp(4.5rem, 7vw, 6rem);
+}
+.footer-brand .logo {
+  color: var(--footer-heading);
+  margin-left: -.08em;
+}
+.footer-brand p {
+  margin-top: 1.25rem;
+  max-width: 19rem;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+.footer-social {
+  display: flex;
+  gap: .25rem;
+  margin: .75rem 0 0 -.75rem;
+}
+.footer-social a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  --icon-size: 1.25rem;
+}
+.footer-social a:hover {
+  color: var(--footer-accent);
+  background: var(--footer-line);
+}
+
+/* Keep the header's nav layout and mobile dropdown rules out of these groups. */
+.site-footer nav {
+  all: unset;
+  display: grid;
+  justify-items: start;
+  padding-top: .375rem;
+  font-weight: 300;
+}
+.site-footer h2 {
+  margin: 0 0 1.25rem;
+  font-size: .9375rem;
+  font-weight: 500;
+  color: var(--footer-heading);
+}
+.site-footer nav :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  text-align: left;
+  text-wrap: pretty;
+}
+.site-footer nav :is(a, button):hover,
+.footer-bar button:hover { color: var(--footer-heading); }
+
+.footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.625rem;
+  position: relative;
+  border-top: 1px solid transparent;
+  color: var(--footer-meta);
+  font-size: .8125rem;
+}
+.footer-bar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  /* Keep the full hit area inside the bar's visual padding. */
+  margin-block: -.625rem;
+  --icon-size: 1.125rem;
+}
+.footer-bar svg { color: var(--footer-accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-footer :is(a, button) { transition: color .18s, background-color .18s; }
+}
+@media (max-width: 1024px), (pointer: coarse) {
+  .site-footer nav :is(a, button) { min-height: 2.75rem; }
+}
+@media (max-width: 1024px) {
+  .site-footer .container { max-width: 42rem; }
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    padding-block: 3.25rem;
+  }
+  .site-footer h2 { margin-bottom: .875rem; }
+  .footer-bar { padding-block: 1.25rem; }
+  .site-footer::before { left: 44%; }
+}
+@media (max-width: 620px) {
+  .footer-grid {
+    grid-template-columns: 1.3fr 1fr;
+    gap: 1.25rem 1rem;
+    padding-block: 2.5rem 2.25rem;
+  }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-brand p { margin-top: 1rem; }
+  .site-footer nav:last-child {
+    grid-row: 2 / 4;
+    grid-column: 2;
+  }
+  .site-footer h2 { margin-bottom: .5rem; }
+  .site-footer nav a { padding-block: .375rem; }
+  .site-footer::before {
+    width: 32rem;
+    top: 8rem;
+    left: 28%;
+  }
+}
+@media (max-width: 420px) {
+  .footer-bar button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .footer-bar button { margin-right: -.8125rem; }
+}
+
+.footer-bar::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: var(--footer-line);
+  transform-origin: left;
+}
+
+/* The mask is the original mark. These highlights share its SVG node centers. */
+.footer-brand .mark { position: relative; }
+.footer-brand .mark i {
+  position: absolute;
+  width: 10%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--white);
+  opacity: 0;
+}
+.footer-brand .mark i:nth-child(1) { left: 19.5%; top: 42.2%; }
+.footer-brand .mark i:nth-child(2) { left: 43.9%; top: 20%; animation-delay: 120ms; }
+.footer-brand .mark i:nth-child(3) { left: 52%; top: 59.5%; animation-delay: 240ms; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-footer:has(.waiting)::before { opacity: 0; }
+  .site-footer:has(.entering)::before { animation: footer-orbit 1000ms var(--motion-ease) backwards; }
+  .entering .footer-brand .mark i { animation-name: node-light; animation-duration: 630ms; }
+  .entering .footer-brand, .entering .footer-grid nav { animation: reveal-line var(--motion-enter) var(--motion-ease) backwards; }
+  .entering .footer-grid nav:nth-of-type(2) { animation-delay: 95ms; }
+  .entering .footer-grid nav:nth-of-type(3) { animation-delay: 190ms; }
+  .entering .footer-bar::before { animation: footer-line 760ms 260ms var(--motion-ease) backwards; }
+}
+@keyframes footer-orbit { from { transform: translate(3rem, -50%) rotate(5deg); opacity: 0; } }
+@keyframes node-light { 44% { opacity: 1; box-shadow: 0 0 .18em var(--white); } }
+@keyframes footer-line { from { transform: scaleX(0); } }

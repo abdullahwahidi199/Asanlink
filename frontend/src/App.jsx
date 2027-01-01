@@ -22,7 +22,9 @@ import ContributionsPage from './features/finance/pages/ContributionsPage'
 import SettlementsPage from './features/finance/pages/SettlementsPage'
 import RecurringExpensesPage from './features/finance/pages/RecurringExpensesPage'
 import FinanceReportsPage from './features/finance/pages/FinanceReportsPage'
-import PublicWebsite from './features/publicSite/PublicWebsite'
+import { AuthProvider } from './context/AuthContext.jsx'
+import { ToastProvider } from './context/ToastContext.jsx'
+import workspaceStyles from './workspace.css?inline'
 import WebsiteLayout from './features/website/WebsiteLayout'
 import {
   BrandingWebsitePage,
@@ -39,8 +41,18 @@ import {
 
 export default function App() {
   return (
+    <ToastProvider>
+      <style>{workspaceStyles}</style>
+      <AuthProvider>
+        <WorkspaceRoutes />
+      </AuthProvider>
+    </ToastProvider>
+  )
+}
+
+function WorkspaceRoutes() {
+  return (
     <Routes>
-      <Route path="/" element={<PublicWebsite />} />
       <Route path="/login" element={<LoginPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>

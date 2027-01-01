@@ -1,0 +1,272 @@
+.contact {
+  background: var(--surface-primary);
+  padding-block: var(--section-padding-block);
+  font-size: var(--product-label);
+}
+.contact .container {
+  max-width: var(--solutions-grid-max);
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  gap: clamp(2rem, var(--space-md), 3rem) clamp(3rem, 6vw, 5rem);
+}
+.contact h2 {
+  margin: 0;
+  font-size: var(--service-heading);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.16;
+  text-wrap: balance;
+}
+.contact h2 span { display: inline-block; color: var(--primary); }
+.contact-info h2 + p {
+  margin-top: 1em;
+  max-width: 47ch;
+  font-size: var(--product-description);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* The two vapor planes wrap around the rendered glass, outside the form hit area. */
+.contact-art {
+  --vapor-density: var(--contact-vapor-density);
+  --vapor-particles: 19;
+  --vapor-star-size: .7;
+  --vapor-speed: 1.2;
+  --vapor-spread: .94;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 27.5rem);
+  aspect-ratio: 4 / 3;
+  margin: var(--space-sm) auto 0;
+  perspective: 1000px;
+  background: var(--asset-stage);
+}
+.contact-art::before, .contact-art canvas {
+  position: absolute;
+  width: 118%;
+  height: 108%;
+  left: -9%;
+  top: -6%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .45s;
+}
+.contact-art::before {
+  content: "";
+  background: var(--contact-light);
+}
+.contact-art canvas { width: 106%; left: -3%; }
+.contact-art[data-hover]::before, .contact-art[data-hover] canvas { opacity: 1; }
+.contact-model, .contact-model :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.contact-model {
+  filter: var(--asset-lighting);
+  transition: transform .45s var(--product-ease);
+}
+.contact-art[data-hover] .contact-model { transform: rotateX(4deg) rotateY(-7deg); }
+.contact-art[data-entrance] img, .contact-art video { visibility: hidden; }
+.contact-art[data-entrance="playing"] video {
+  visibility: visible;
+}
+
+.contact-methods {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  border-top: 1px solid var(--service-divider);
+  padding-top: 1.5rem;
+}
+.contact-methods a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .875rem;
+  padding-block: .5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.contact-methods img { width: 46px; height: auto; filter: var(--icon-lighting); transition: transform .2s ease; }
+.contact-methods span { overflow-wrap: anywhere; }
+.contact-methods small {
+  display: block;
+  margin-bottom: .12rem;
+  font-size: .875rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.contact-methods svg { color: var(--primary); flex-shrink: 0; }
+.contact-methods a:focus-visible { color: var(--primary); }
+@media (hover: hover) {
+  .contact-methods a:hover { color: var(--primary); }
+  .contact-methods a:hover img { transform: translateY(-3px) rotate(-4deg); }
+}
+
+.inquiry {
+  position: relative;
+  --field-height: 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.125rem 1.25rem;
+  align-content: start;
+  font-size: .875rem;
+}
+.inquiry-field { position: relative; min-width: 0; }
+.inquiry-field:has(.category-trigger, textarea), .inquiry-actions { grid-column: 1 / -1; }
+.inquiry label {
+  display: block;
+  font-weight: 500;
+  line-height: 1.35;
+  margin-bottom: .5rem;
+}
+.inquiry :is(input:where(:not([type=hidden])), .category-trigger, textarea) {
+  width: 100%;
+  height: var(--field-height);
+  padding: 0 1rem;
+  border: 1px solid var(--field-border);
+  border-radius: var(--button-radius);
+  background: var(--field-bg);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: border-color .18s, box-shadow .18s;
+}
+.category-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  text-align: left;
+}
+.category-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.category-trigger[data-placeholder=true] span, .inquiry ::placeholder { color: var(--field-placeholder); }
+.category-trigger svg, .category-options svg { flex: none; color: var(--primary); }
+.category-trigger svg { transition: transform .2s var(--motion-ease); }
+.category-trigger[aria-expanded=true] svg { transform: rotate(180deg); }
+.category-options {
+  position: fixed;
+  z-index: 20;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .3rem;
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+  border-radius: var(--button-radius);
+  box-shadow: var(--nav-shadow);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.category-options [role=option] {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.8rem;
+  padding: .67rem;
+  border-radius: calc(var(--button-radius) * .7);
+  cursor: pointer;
+}
+.category-options [aria-selected=true] { color: var(--primary); font-weight: 500; }
+.category-options [role=option]:hover { background: var(--field-bg); }
+.category-options [data-active=true] {
+  background: var(--secondary-hover);
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+.inquiry textarea {
+  display: block;
+  height: auto;
+  min-height: 7.5rem;
+  padding-block: .75rem;
+  resize: vertical;
+}
+.inquiry [aria-invalid="true"] { border-color: var(--field-error); }
+.inquiry-error {
+  display: block;
+  margin-top: .35rem;
+  font-size: .875rem;
+  color: var(--field-error);
+}
+.inquiry :is(input:where(:not([type=hidden])), .category-trigger, textarea):focus {
+  outline: 2px solid transparent;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--field-ring);
+}
+.inquiry-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.inquiry-actions .button {
+  min-height: var(--field-height);
+  font-size: 1rem;
+}
+.inquiry-actions .button:active { background-color: var(--submit-active); }
+.inquiry-actions p {
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1024px) {
+  .inquiry > .entrance-cue { max-height: 12rem; }
+  .contact .container { max-width: 42rem; grid-template-columns: 100%; }
+  .contact-info { text-align: center; }
+  .contact-info h2 + p { margin-inline: auto; max-width: 55ch; }
+  .contact-art { width: min(84%, 22rem); }
+  .contact-methods { grid-template-columns: 100%; gap: .375rem; padding-top: 1rem; }
+  .contact-methods a { justify-content: start; }
+  .contact-methods svg { margin-left: auto; }
+}
+@media (max-width: 600px) {
+  .inquiry { grid-template-columns: 100%; }
+  .inquiry-actions { flex-direction: column; gap: .75rem; text-align: center; }
+  .inquiry-actions .button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact :is(img, input:where(:not([type=hidden])), .category-trigger, textarea, .button, .contact-model, canvas),
+  .contact-art::before { transition: none; }
+  .contact-methods a:hover img { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .category-options { animation: open-options 210ms var(--motion-ease); transform-origin: top; }
+  .category-options[data-side=above] { transform-origin: bottom; }
+  .inquiry-field:nth-child(1), .inquiry-field:nth-child(2) { --row: 0; }
+  .inquiry-field:nth-child(3), .inquiry-field:nth-child(4) { --row: 1; }
+  .inquiry-field:nth-child(5) { --row: 2; }
+  .inquiry-field:nth-child(6) { --row: 3; --unfold: 680ms; }
+  .inquiry[data-curtain=waiting] > :not(.entrance-cue) { clip-path: inset(0 0 100%); }
+  .inquiry[data-curtain=playing] label {
+    animation: reveal-line 340ms var(--motion-ease) calc(115ms * var(--row)) backwards;
+  }
+  .inquiry[data-curtain=playing] :is(input:where(:not([type=hidden])), .category-trigger, textarea) {
+    animation: unfold-field var(--unfold, 500ms) var(--motion-ease) calc(65ms + 115ms * var(--row)) backwards;
+  }
+  .inquiry[data-curtain=playing] .inquiry-actions {
+    animation: reveal-line 420ms var(--motion-ease) 660ms backwards;
+  }
+}
+@keyframes unfold-field {
+  from { clip-path: inset(0 0 100% round var(--button-radius)); }
+  to { clip-path: inset(0 round var(--button-radius)); }
+}
+@keyframes open-options {
+  from { transform: scaleY(.96); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .category-trigger svg { transition: none; }
+}

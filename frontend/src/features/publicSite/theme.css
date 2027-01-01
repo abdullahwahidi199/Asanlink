@@ -1,0 +1,320 @@
+﻿/* Cobalt & Ice. Override the palette on :root for a different theme. */
+:root {
+  color-scheme: light;
+  --primary: #173bba;
+  --accent: #527af2;
+  --ice: #e8eefa;
+  --background: #f8faff;
+  --foreground: #101d36;
+  --white: #fff;
+  --indigo: #3934b9;
+  --muted: #465673;
+  --surface: var(--white);
+  --surface-primary: var(--surface);
+  --surface-secondary: #eef2fa;
+  --surface-tertiary: #f0eff8;
+  --surface-dark: #122039;
+  --border: color-mix(in srgb, var(--primary) 23%, var(--ice));
+  --nav-text: var(--foreground);
+  --nav-active: var(--primary);
+  --nav-shadow: 0 12px 36px color-mix(in srgb, var(--foreground) 11%, transparent);
+  --button-text: var(--white);
+  --button-bg: var(--primary);
+  --button-hover: color-mix(in srgb, var(--primary) 80%, var(--foreground));
+  --button-active: var(--button-hover);
+  --submit-active: var(--foreground);
+  --link-hover: var(--button-hover);
+  --button-shadow: 0 3px 9px -4px color-mix(in srgb, var(--primary) 30%, transparent);
+  --secondary-bg: color-mix(in srgb, var(--surface) 55%, transparent);
+  --secondary-text: var(--primary);
+  --secondary-hover: var(--ice);
+  --focus: var(--accent);
+  --field-bg: color-mix(in srgb, var(--background) 60%, var(--surface));
+  --field-border: color-mix(in srgb, var(--muted) 24%, var(--surface));
+  --field-placeholder: var(--muted);
+  --field-error: #ae3044;
+  --field-ring: var(--product-light);
+  --footer-bg: #07182e;
+  --footer-heading: #f8fafc;
+  --footer-accent: #88b4ff;
+  --footer-line: #213249;
+  --footer-text: #a4b4c9;
+  --footer-meta: #92a5bf;
+
+  /* Homepage entrances. Component playback keeps its own timing. */
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --motion-enter: 730ms;
+  --motion-small: 16px;
+  --startup-bg: var(--background);
+  --startup-ink: var(--primary);
+
+  /* Shared page scale. Temper width-driven growth on ultrawide screens. */
+  --layout-unit: min(1vw, .5vw + 1svh, 2.5rem);
+  --gutter: clamp(1.5rem, 7.2vw, 12rem);
+  --content-width: min(100% - 2 * var(--gutter), 16rem + 69 * var(--layout-unit), 180rem);
+  --space-sm: clamp(.75rem, 1.05 * var(--layout-unit), 2.5rem);
+  --space-md: clamp(1.25rem, 2.15 * var(--layout-unit), 5rem);
+  --space-lg: clamp(2rem, 4.25 * var(--layout-unit), 10rem);
+  --section-padding-block: clamp(64px, 7vw, 112px);
+  --type-small: clamp(.875rem, .44rem + .59 * var(--layout-unit), 1.875rem);
+  --type-body: clamp(1rem, .45rem + .62 * var(--layout-unit), 2rem);
+  --type-lead: clamp(1.0625rem, .56rem + .7 * var(--layout-unit), 2.25rem);
+  --type-display: clamp(2.75rem, min(4.85vw, 1.5rem + 3.22 * var(--layout-unit)), 9.25rem);
+
+  /* Navigation and hero */
+  --header-padding: clamp(1.375rem, min(var(--space-md), 3.6svh), 5rem);
+  --hero-space: clamp(4rem, 8 * var(--layout-unit), 18rem);
+  --hero-top: clamp(3rem, min(1.35 * var(--hero-space), 15svh), 21rem);
+  --hero-bottom: clamp(5rem, min(1.95 * var(--hero-space), 21svh), 30rem);
+  --logo-size: clamp(1.4375rem, .78rem + 1.01 * var(--layout-unit), 3.25rem);
+  --nav-size: var(--type-small);
+  --nav-gap: min(.66 * var(--space-lg), 6rem);
+  --heading-size: var(--type-display);
+  --heading-weight: 500;
+  --heading-leading: 1.1;
+  --heading-tracking: -.045em;
+  --copy-size: var(--type-lead);
+  --copy-width: 25.8em;
+  --button-size: var(--type-body);
+  --button-height: max(3.125rem, 3.15 * var(--button-size));
+  --button-padding: 1.38em;
+  --button-radius: calc(var(--button-height) * .2);
+  --nav-button-height: max(3rem, 3 * var(--nav-size));
+  --icon-size: 1.14em;
+
+  /* Solutions and Soft Modular 3D material roles */
+  --solutions-title: clamp(2rem, .65 * var(--type-display), 5.75rem);
+  --solution-heading: clamp(1.45rem, .4 * var(--type-display), 3.5rem);
+  --solution-border: color-mix(in srgb, var(--primary) 9%, var(--background));
+  --solution-surface: linear-gradient(165deg, var(--background), var(--surface) 65%);
+  --solutions-grid-max: 1200px;
+  --solutions-gap: 24px;
+  --solution-radius: 18px;
+  --solution-stage: clamp(16.625rem, min(26vw, 34.5svh), 18rem);
+  --solution-copy: min(var(--type-body), 1.0625rem);
+  --solution-border-active: var(--border);
+  --solution-cube-scale: 1.24;
+  --asset-porcelain: #f2f5ff;
+  --asset-ice: #d8e4fc;
+  --asset-frost: #aec8f9;
+  --asset-primary: var(--primary);
+  --asset-accent: var(--accent);
+  --asset-inlay: #8faaf0;
+  --asset-socket: #283f79;
+  --asset-white: var(--white);
+  --asset-ground: #9eb5e6;
+  --asset-shadow: color-mix(in srgb, var(--primary) 14%, transparent);
+  --asset-rim: var(--asset-white);
+  --asset-reflection: 1;
+  --asset-lighting: none;
+  --asset-stage: none;
+  --contact-light:
+    radial-gradient(ellipse 35% 48% at 35% 51%, #8ca8d2 9%, #b9cbe7 50%, transparent),
+    radial-gradient(ellipse 34% 45% at 66% 46%, #a5bfe4 13%, #c6d8ef 55%, transparent);
+  --asset-art-scale: 1;
+  --asset-hover-duration: 650ms;
+  --asset-return-duration: 550ms;
+
+  /* Services */
+  --service-width: 1200px;
+  --service-heading: clamp(2.25rem, .6 * var(--type-display), 2.75rem);
+  --service-title: clamp(1.875rem, .5 * var(--type-display), 2.375rem);
+  --service-gap: clamp(3rem, var(--space-lg), 4rem);
+  --service-divider: color-mix(in srgb, var(--foreground) 11%, var(--background));
+  --service-dot: color-mix(in srgb, var(--muted) 38%, var(--ice));
+  --service-track: var(--border);
+  --service-fill: var(--primary);
+
+  /* Glass gallery. Canvas parameters are unitless. */
+  --icon-lighting: none;
+  --icon-bloom: none;
+  --vapor-color: #fff;
+  --vapor-star: #fff;
+  --vapor-density: .94;
+  --vapor-opacity: 1;
+  --vapor-focus-opacity: 0;
+  --vapor-particles: 22;
+  --vapor-star-size: 1.18;
+  --vapor-speed: 1.28;
+  --vapor-spread: 1;
+  --vapor-softness: 0;
+  --vapor-glint: 0;
+  --contact-vapor-density: .9;
+
+  /* Product showcase */
+  --products-title: clamp(1.875rem, .58 * var(--type-display), 2.625rem);
+  --product-name: clamp(2.25rem, 1.5rem + 1.65 * var(--layout-unit), 3.25rem);
+  --product-title: clamp(1.375rem, 1rem + .67 * var(--layout-unit), 1.75rem);
+  --product-description: clamp(1rem, var(--type-lead), 1.125rem);
+  --product-label: clamp(.9375rem, var(--type-small), 1rem);
+  --product-button-height: clamp(2.75rem, 2.9 * var(--product-label), 3rem);
+  --product-brand: var(--primary);
+  --product-inactive: color-mix(in srgb, var(--button-bg) 72%, var(--muted));
+  --product-inactive-text: var(--button-text);
+  --product-panel: var(--white);
+  --product-light: color-mix(in srgb, var(--accent) 12%, transparent);
+  --product-edge: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --product-shadow: 0 .8em 2em -.55em color-mix(in srgb, var(--foreground) 17%, transparent),
+                    0 .18em .45em color-mix(in srgb, var(--primary) 5%, transparent);
+  --product-perspective: 1400px;
+  --product-enter: 720ms;
+  --product-fade: 260ms;
+  --product-stagger: 60ms;
+  --product-ease: cubic-bezier(.24, .86, .32, 1);
+  --product-depth: 96px;
+  --product-depth-step: 12px;
+
+  /* The coordinates describe the projected center within the full hero. */
+  --globe-x: calc(50% + min(19vw, var(--content-width) * .25));
+  --globe-y: 56%;
+  --globe-diameter: min(62vw, 46 * var(--layout-unit) + 18svh, 132rem);
+  --globe-opacity: .44;
+  --globe-speed: .00725; /* radians per second */
+  --land: var(--primary);
+  --land-shade: var(--indigo);
+  --land-light: var(--accent);
+  --globe-mask-start: calc(50% - .1 * var(--content-width));
+  --globe-mask-end: calc(50% + .18 * var(--content-width));
+  --globe-mask-direction: to right;
+  --globe-fade: linear-gradient(to bottom, transparent 9%, var(--white) 28%, var(--white) 75%, transparent 100%);
+  --globe-mask-strength: 97%;
+  --sky: linear-gradient(to bottom, transparent 76%, var(--background)),
+         radial-gradient(ellipse at 72% 54%, var(--ice), transparent 53%),
+         linear-gradient(120deg, var(--white), var(--background) 65%);
+  --ocean: radial-gradient(circle at 45% 43%, var(--white), transparent 67%);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b1424;
+  --surface-primary: var(--background);
+  --surface-secondary: #111d30;
+  --surface-tertiary: #18253d;
+  --surface: #162338;
+  --surface-dark: #07111f;
+  --footer-bg: var(--surface-dark);
+  --foreground: #f2f6ff;
+  --muted: #aab9cf;
+  --primary: #80aaff;
+  --accent: #99beff;
+  --ice: #203656;
+  --border: #5c7597;
+  --divider: #28384e;
+  --nav-shadow: 0 0 0 1px var(--divider), 0 14px 36px #030b1980;
+  --focus: #9fc6ff;
+  --button-bg: #3064d9;
+  --button-hover: #3a6ee0;
+  --button-active: #2049b1;
+  --submit-active: var(--button-active);
+  --button-shadow: 0 4px 12px -4px #030d22a3, inset 0 1px #ffffff1a;
+  --secondary-bg: #14243d;
+  --secondary-text: #accaff;
+  --link-hover: #bed8ff;
+  --field-bg: #101c2e;
+  --field-border: #566b89;
+  --field-placeholder: #8fa2bc;
+  --field-error: #ff9eab;
+  --field-ring: #80aaff38;
+
+  --sky: linear-gradient(to bottom, transparent 76%, var(--background)),
+         radial-gradient(ellipse at var(--globe-x) var(--globe-y), #162e55, transparent 54%),
+         linear-gradient(120deg, #101d32, var(--background) 65%);
+  --ocean: radial-gradient(circle at 55% 43%, #2858cd30, transparent 62%);
+  --land: #548bff;
+  --land-shade: #3063df;
+  --land-light: #acd9ff;
+  --startup-bg: var(--surface-dark);
+  --startup-ink: var(--land-light);
+  --globe-opacity: .85;
+  --globe-mask-strength: 99%;
+
+  --solution-border: var(--divider);
+  --solution-border-active: #5074ac;
+  --asset-primary: #264ec6;
+  --asset-accent: #6593ff;
+  --asset-ice: #b5d6ff;
+  --asset-rim: #96c7ff;
+  --asset-reflection: .78;
+  --asset-lighting: drop-shadow(0 -1px 1px #9bcbff42) drop-shadow(0 12px 12px #020a185c);
+  --asset-stage: radial-gradient(ellipse closest-side, #3966b733, transparent);
+  --contact-light:
+    radial-gradient(ellipse 35% 48% at 35% 51%, #82b7ff52, transparent),
+    radial-gradient(ellipse 34% 45% at 66% 46%, #538bfd59, transparent);
+
+  --product-inactive: #293f61;
+  --product-inactive-text: #b8c9e0;
+  --product-panel: #12151e;
+  --product-light: #487ee442;
+  --product-edge: #aecbff47;
+  --product-shadow: 0 1em 2.4em -.65em #020818b3, 0 .22em .6em #02091880;
+  --service-divider: var(--divider);
+  --service-dot: #637995;
+  --service-track: #526783;
+  --service-fill: #9fc6ff;
+
+  --icon-lighting: drop-shadow(0 -1px 1px #9bcbff4d) drop-shadow(0 7px 7px #030b1938);
+  --icon-bloom: drop-shadow(0 0 3px #e3f5ff73) drop-shadow(0 0 14px #70aeff6b);
+  --vapor-density: .23;
+  --vapor-opacity: .92;
+  --vapor-focus-opacity: var(--vapor-opacity);
+  --vapor-particles: 29;
+  --vapor-star-size: 1.02;
+  --vapor-speed: 1.04;
+  --vapor-spread: 1.08;
+  --vapor-softness: 1;
+  --vapor-glint: .42;
+  --contact-vapor-density: .16;
+}
+
+@media (min-width: 761px) and (aspect-ratio > 4/5) {
+  :root[data-theme="dark"] {
+    --globe-mask-start: 45%;
+    --globe-mask-end: 65%;
+  }
+}
+
+@media (max-width: 1060px) {
+  :root {
+    --gutter: 5.5vw;
+    --button-padding: 1.1em;
+    --globe-diameter: min(72vw, 95svh);
+    --globe-mask-start: 37%;
+    --globe-mask-end: 65%;
+  }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  :root {
+    --gutter: 6vw;
+    --motion-small: 8px;
+    --product-stagger: 40ms;
+    --header-padding: clamp(18px, 2.8svh, 28px);
+    --hero-top: clamp(28px, 6svh, 80px);
+    --hero-bottom: 25svh;
+    --heading-size: clamp(32px, 10.1vw, 58px);
+    --copy-size: clamp(16px, 3.95vw, 18px);
+    --button-size: clamp(13px, 3.75vw, 16px);
+    --button-height: 48px;
+    --button-padding: 1.05em;
+    --globe-x: 59%;
+    --globe-y: 75%;
+    --globe-diameter: min(111vw, 64svh);
+    --globe-opacity: .4;
+    --globe-fade: linear-gradient(to bottom, var(--white) 83%, transparent 104%);
+    --globe-mask-direction: to bottom;
+    --globe-mask-start: 50%;
+    --globe-mask-end: 70%;
+  }
+}
+
+@media (min-width: 761px) and (max-height: 540px) {
+  :root {
+    --header-padding: 13px;
+    --hero-top: 2svh;
+    --hero-bottom: 6svh;
+    --heading-size: clamp(34px, 5.3vw, 10svh);
+    --copy-size: 16px;
+    --button-height: 46px;
+    --nav-button-height: 44px;
+  }
+}

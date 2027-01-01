@@ -1,0 +1,183 @@
+/* One full-bleed studio. The light pools overlap between the two subjects. */
+.solutions[data-variant="v3"] {
+  --solutions-title: clamp(2rem, .78 * var(--type-display), 3.5rem);
+  --solution-heading: clamp(1.45rem, .475 * var(--type-display), 2.125rem);
+  --solution-stage: min(31.75vw, clamp(19rem, 49svh, 27rem));
+  --studio-wash: #eef4ff;
+  --studio-light: #aecbff;
+  --edge-light: drop-shadow(0 1px 1px #1b458629);
+  --studio-contact: #193f8e44;
+  --studio-ambient: #507bcb3b;
+  --studio-line: #b4c7e4;
+  width: 100%;
+  overflow: clip;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(3rem, 7svh, var(--section-padding-block));
+  background: linear-gradient(var(--surface-primary), var(--studio-wash) 53%, var(--surface-primary) 98%);
+}
+
+:root[data-theme="dark"] .solutions[data-variant="v3"] {
+  --studio-wash: #11213b;
+  --studio-light: #214783;
+  --edge-light: drop-shadow(0 -1px 1px #a9d3ff36);
+  --asset-reflection: .86;
+  --studio-contact: #010a1b9c;
+  --studio-ambient: #03102691;
+  --studio-line: #365273;
+}
+
+.solutions[data-variant="v3"] :is(.solutions-intro, .solution-list) {
+  width: min(var(--content-width), var(--solutions-grid-max));
+  margin-inline: auto;
+}
+
+.solutions[data-variant="v3"] h2 + p {
+  font-size: clamp(1.0625rem, .65rem + .73 * var(--layout-unit), 1.375rem);
+  margin-top: .65em;
+}
+
+.solutions[data-variant="v3"] .solution-list {
+  position: relative;
+  column-gap: clamp(2rem, 5vw, 6rem);
+  row-gap: 0;
+  margin-top: clamp(1rem, 2.2svh, 1.75rem);
+}
+
+.solutions[data-variant="v3"] .solution-list::before {
+  content: '';
+  position: absolute;
+  inset: 6% auto 0 50%;
+  width: 1px;
+  background: linear-gradient(transparent, var(--studio-line) 32% 78%, transparent);
+  opacity: .72;
+}
+
+.solutions[data-variant="v3"] .solution {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  font-size: clamp(1rem, .58rem + .71 * var(--layout-unit), 1.3rem);
+}
+
+.solutions[data-variant="v3"] .assembly {
+  --opening: var(--pose, 0);
+  display: block;
+  width: 100%;
+  height: var(--solution-stage);
+  aspect-ratio: auto;
+  margin: 0 auto clamp(1.25rem, 3.2svh, 2rem);
+  outline-offset: 0;
+}
+
+.solution[data-expanded=true] .assembly[data-ready=false] { --opening: 1; }
+
+/* Size by the opaque extents of the authored cameras. The dashboard's
+   base stays still, while the cube expands above and below its center. */
+.solutions[data-variant="v3"] .assembly.products {
+  --art-height: 112%;
+  --art-center: 52.5%;
+  --ground: 94%;
+  --shadow-tilt: 8deg;
+}
+
+.solutions[data-variant="v3"] .assembly.custom {
+  --art-height: 143%;
+  --art-center: 54%;
+  --ground: calc(92% + 7% * var(--opening));
+  --shadow-tilt: 0deg;
+}
+
+.solutions[data-variant="v3"] .assembly :is(canvas, img) {
+  aspect-ratio: 20 / 17;
+  width: auto;
+  height: var(--art-height);
+  inset: var(--art-center) auto auto 50%;
+  transform: translate(-50%, -50%);
+  filter: var(--edge-light);
+  pointer-events: none;
+}
+
+/* Reflected light on the shared backdrop and two levels of shadow on
+   the floor. Neither layer is bounded by the illustration's hit area. */
+.solutions[data-variant="v3"] .assembly::before,
+.solutions[data-variant="v3"] .assembly::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: 56% auto auto 50%;
+  transform: translate(-50%, -50%);
+  height: 165%;
+  aspect-ratio: 1.65;
+  background: radial-gradient(ellipse closest-side, var(--studio-light), transparent);
+  opacity: calc(.43 + .11 * var(--opening));
+}
+
+.solutions[data-variant="v3"] .assembly::after {
+  top: var(--ground);
+  height: 17%;
+  aspect-ratio: 6.4;
+  background:
+    radial-gradient(ellipse 32% 30%, var(--studio-contact), transparent),
+    radial-gradient(ellipse closest-side, var(--studio-ambient), transparent);
+  opacity: calc(.8 - .15 * var(--opening));
+  transform: translate(-50%, -50%) rotate(var(--shadow-tilt)) scale(calc(1 + .18 * var(--opening)), calc(1 + .24 * var(--opening)));
+}
+
+.solutions[data-variant="v3"] .assembly.custom::after { aspect-ratio: 5.2; }
+
+.solutions[data-variant="v3"] .solution > p {
+  max-width: min(23em, 96%);
+  font-size: inherit;
+  margin-top: .65em;
+  flex: 1;
+}
+
+.solutions[data-variant="v3"] .solution-action { margin-top: 0; }
+.solutions[data-variant="v3"] .solution-details { font-size: .95em; }
+.solution-link { margin-top: .72em; padding-inline: .5em; }
+.solution-mask { overflow: clip; }
+.solution-mask > span { display: block; }
+.solution:focus-within .solution-mask { overflow: visible; }
+.solution-action svg { transition: transform .35s var(--motion-ease); }
+.solution[data-expanded=true] .solution-action[aria-expanded=false] svg { transform: translateX(.28em); }
+
+@media (min-width: 1024px) and (min-aspect-ratio: 6/5) {
+  .solutions[data-variant="v3"] { min-height: min(100svh, 60rem); }
+}
+
+@media (min-width: 701px) {
+  @supports (grid-template-rows: subgrid) {
+    .solutions[data-variant="v3"] .solution {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+      justify-items: center;
+      align-items: start;
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .solutions[data-variant="v3"] {
+    --solution-stage: min(69vw, 20rem);
+    padding-block: var(--section-padding-block);
+  }
+  .solutions[data-variant="v3"] .solution-list {
+    max-width: 30rem;
+    row-gap: 2.75rem;
+    margin-top: 1.5rem;
+  }
+  .solutions[data-variant="v3"] .solution-list::before { content: none; }
+  .solutions[data-variant="v3"] .assembly { margin-bottom: 1.25rem; }
+  .solution-link { margin-top: .4em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solution-action svg { transition: none; }
+  .solution[data-expanded=true] .solution-action[aria-expanded=false] svg { transform: none; }
+}

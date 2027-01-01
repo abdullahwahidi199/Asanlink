@@ -1,4 +1,4 @@
-import api from '../api/api'
+import axios from 'axios'
 
 const apiOrigin = (() => {
   try {
@@ -15,8 +15,13 @@ export const resolveMediaUrl = (value) => {
 }
 
 const publicWebsiteService = {
-  async getProjects() {
-    const { data } = await api.get('public/v1/products/')
+  async getProjects(signal) {
+    // Anonymous requests must never trigger the workspace's session redirect.
+    const { data } = await axios.get('public/v1/products/', {
+      baseURL: import.meta.env.VITE_API_URL || '/api',
+      timeout: 10000,
+      signal,
+    })
     return data
   },
 }

@@ -1,0 +1,125 @@
+@property --globe-mask-strength {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 97%;
+}
+
+/* Keep the temporary line boxes intact even if motion is disabled halfway
+   through a reveal. The original heading is restored without a reflow. */
+.hero h1 .line-mask, .hero .intro p:has(> span) { overflow: clip; }
+.hero h1 .line-mask, .hero h1 .line-mask > span, .hero .intro p > span {
+  display: block;
+  color: inherit;
+}
+.hero h1 .line-mask.accent { color: var(--primary); }
+.hero .actions { transform-origin: min(50%, 12em) center; }
+
+/* Measure the top viewport-sized area of tall artwork in short windows. */
+.entrance-cue {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 100svh);
+  pointer-events: none;
+}
+
+/* Keep the document in normal flow, with all content visible by default. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-navigation] { scroll-behavior: smooth; }
+
+  /* Keep font swaps out of the first painted hero. Only slow starts
+     mount the branded surface. */
+  [data-intro="pending"] body { background: var(--startup-bg); }
+  :is([data-intro="pending"], [data-intro="loading"]) .hero { opacity: 0; }
+  :root:is([data-intro="loading"], [data-intro="handoff"]) .startup {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    color: var(--startup-ink);
+  }
+  .startup::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--startup-bg);
+  }
+  .startup-symbol {
+    position: relative;
+    width: clamp(84px, 10vmin, 120px);
+    aspect-ratio: 1;
+  }
+  .startup-symbol svg, .startup-mark {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .startup-mark {
+    mask: url('./mark.svg') center / contain no-repeat;
+    background: currentColor;
+    animation: fill-symbol 950ms ease-in-out backwards;
+  }
+  .startup-mark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 32%, var(--white) 50%, transparent 68%);
+    animation: reflection 660ms 950ms ease-in-out both;
+  }
+  .startup-symbol path {
+    stroke-dasharray: 1;
+    animation: trace 740ms ease-in-out both;
+  }
+  .startup-symbol path:nth-child(2) { animation-delay: 90ms; }
+  .startup-symbol path:nth-child(3) { animation-delay: 180ms; }
+  .startup-symbol path:nth-child(4) { animation-delay: 270ms; }
+  .startup-symbol circle {
+    animation: illuminate 440ms ease-out backwards;
+  }
+  .startup-symbol circle:nth-of-type(2) { animation-delay: 170ms; }
+  .startup-symbol circle:nth-of-type(3) { animation-delay: 340ms; }
+  [data-intro="handoff"] .startup::before { animation: dissolve 300ms ease-out forwards; }
+  [data-intro="handoff"] .startup-symbol { animation: dissolve 340ms ease-in-out forwards; }
+
+  @media (forced-colors: none) {
+    .hero h1 .line-mask > .reflect {
+      width: fit-content;
+      background: linear-gradient(108deg, var(--primary) 43%,
+        color-mix(in srgb, var(--primary), var(--white) 25%) 50%, var(--primary) 57%) 100% / 260% 100%;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
+  /* A clip on the observed box can reduce its own intersection area to zero. */
+  [data-reveal].waiting { opacity: 0; }
+  [data-reveal="rise"].entering, [data-reveal="methods"].entering > a {
+    animation: reveal-line var(--motion-enter) var(--motion-ease) backwards;
+  }
+  [data-reveal="methods"].entering a:nth-child(2) { animation-delay: 100ms; }
+  [data-reveal="methods"].entering a:nth-child(3) { animation-delay: 200ms; }
+}
+
+@keyframes trace {
+  0% { stroke-dashoffset: 1; }
+  65% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes illuminate { from { opacity: .15; } }
+@keyframes fill-symbol {
+  0% { opacity: .04; }
+  44% { opacity: .15; }
+  100% { opacity: 1; }
+}
+@keyframes reflection {
+  from { transform: translateX(-100%); opacity: 0; }
+  50% { opacity: .45; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+@keyframes dissolve { to { opacity: 0; visibility: hidden; } }
+@keyframes reveal-line {
+  from { clip-path: inset(0 0 100%); transform: translateY(var(--motion-small)); }
+  to { clip-path: inset(-.5rem); transform: translateY(0); }
+}

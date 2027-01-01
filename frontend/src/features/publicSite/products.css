@@ -1,0 +1,290 @@
+section.products {
+  overflow: clip;
+}
+.products h2, .product-copy h3, .product-headline {
+  margin: 0;
+  font-weight: var(--heading-weight);
+  line-height: 1.15;
+}
+.products h2 {
+  font-size: var(--products-title);
+  letter-spacing: -.041em;
+  text-align: center;
+}
+.products h2 span { color: var(--primary); }
+.products h2 + p {
+  margin-top: .6em;
+  color: var(--muted);
+  font-size: min(var(--copy-size), 1.25rem);
+  line-height: 1.52;
+  text-align: center;
+  text-wrap: balance;
+}
+.product-showcase {
+  display: grid;
+  grid-template-columns: 38fr 60fr;
+  gap: 2%;
+  align-items: center;
+  margin-top: min(var(--space-lg), 6svh);
+}
+.product-showcase[data-reverse=true] { grid-template-columns: 60fr 38fr; }
+.product-showcase[data-reverse=true] .product-visual { order: -1; }
+.product-copy h3, .product-copy li {
+  display: flex;
+  align-items: center;
+  gap: .62em;
+}
+.product-copy h3 {
+  color: var(--primary);
+  font-size: var(--product-name);
+  letter-spacing: -.045em;
+  gap: .24em;
+}
+.product-copy h3 svg { width: 1em; height: 1em; }
+.product-headline {
+  max-width: 16em;
+  font-size: var(--product-title);
+  letter-spacing: -.028em;
+  line-height: 1.24;
+  text-wrap: balance;
+  margin-top: .68em;
+}
+.product-description {
+  max-width: 23em;
+  margin-top: .72em;
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: var(--product-description);
+  text-wrap: balance;
+}
+.product-copy ul {
+  list-style: none;
+  padding: 0;
+  font-size: var(--product-label);
+  margin-block: 1.5em 1.85em;
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: .9em clamp(1.25rem, 2.5vw, 3rem);
+  line-height: 1.35;
+}
+.product-copy li svg { color: var(--primary); width: 1.24em; height: 1.24em; }
+.product-copy .button {
+  width: fit-content;
+  min-height: var(--product-button-height);
+  padding-inline: 1.22em;
+  border-radius: calc(var(--product-button-height) * .2);
+  font-size: var(--product-label);
+}
+.product-copy .button:disabled {
+  color: var(--product-inactive-text);
+  background: var(--product-inactive);
+  cursor: default;
+}
+
+/* Reserve the entire stage before fetching any screenshot. */
+.product-visual {
+  position: relative;
+  isolation: isolate;
+  perspective: var(--product-perspective);
+  aspect-ratio: 1.36;
+  min-width: 0;
+}
+.product-visual::before {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  background: radial-gradient(ellipse, var(--product-light), transparent 70%);
+  z-index: -1;
+}
+.product-layer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: absolute;
+  height: auto;
+  box-shadow: var(--product-shadow);
+  border-radius: .68em;
+  outline: 1px solid var(--product-edge);
+  background: var(--product-panel);
+  overflow: hidden;
+}
+.product-layer img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+}
+.product-layer img[data-pending] { visibility: hidden; }
+/* Match each screenshot to the space it can occupy without covering
+   the dashboard's school totals or the center of the cash flow diagram. */
+[data-product="asanschool"] .dashboard {
+  width: 82%;
+  left: 7%;
+  top: 0;
+}
+@media (min-width: 601px) and (min-resolution: 1.5dppx) {
+  [data-product="asanschool"] .dashboard {
+    --pose: rotateY(-4deg) rotateX(2deg);
+    transform: var(--pose);
+  }
+}
+[data-product="asanschool"] .schedule {
+  width: 53%;
+  left: 14%;
+  bottom: -5%;
+  padding: .45em;
+}
+[data-product="asanschool"] .phone {
+  width: 23%;
+  right: -1.5%;
+  bottom: 6%;
+  border-radius: 1.05em;
+}
+[data-product="asanschool"] .invoice {
+  background: var(--white);
+  width: 22%;
+  left: -1.25%;
+  top: 21.5%;
+  border-radius: .3em;
+}
+
+@media (max-width: 960px) {
+  .product-showcase, .product-showcase[data-reverse=true] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-lg);
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  .product-copy { max-width: 36rem; }
+  .product-headline { max-width: 20em; }
+  .product-description { max-width: 34em; }
+  .product-showcase[data-reverse=true] .product-visual { order: 0; }
+}
+
+@media (max-width: 600px) {
+  .product-showcase { margin-top: var(--space-lg); }
+  [data-product="asanschool"] .product-visual {
+    aspect-ratio: .78;
+    width: min(100%, 26rem);
+    margin-inline: auto;
+  }
+  [data-product="asanschool"] .dashboard {
+    width: 55%;
+    top: 0;
+    left: 0;
+    transform: none;
+    border-radius: 1em;
+  }
+  [data-product="asanschool"] .schedule {
+    left: auto;
+    right: -1%;
+    bottom: -1.5%;
+    width: 50%;
+    padding: 0;
+    border-radius: 1em;
+  }
+  [data-product="asanschool"] .invoice {
+    left: 2%;
+    top: 53%;
+    width: 42%;
+    z-index: 1;
+  }
+}
+
+@media (max-width: 359px) {
+  .product-copy ul { grid-template-columns: 1fr; }
+}
+
+/* Keep full-strength pixels throughout. Only the screenshot wrappers move.
+   Releasing the animation leaves the original per-resolution angle intact. */
+@media (prefers-reduced-motion: no-preference) {
+  .product-visual { --travel: 1; }
+  .product-layer.dashboard {
+    --delay: 0ms; --z: -420px; --x: 0%; --y: 4%;
+    --pitch: 8deg; --yaw: -7deg; --roll: -1deg;
+  }
+  .product-layer.invoice {
+    --delay: 125ms; --z: 225px; --x: -18%; --y: -24%;
+    --pitch: 8deg; --yaw: 15deg; --roll: -6deg;
+    transform-origin: 75% 68%;
+  }
+  .product-layer.phone {
+    --delay: 250ms; --z: 245px; --x: 18%; --y: 0%;
+    --pitch: -6deg; --yaw: -16deg; --roll: 4deg;
+  }
+  .product-layer.schedule {
+    --delay: 375ms; --z: 205px; --x: 0%; --y: 34%;
+    --pitch: 18deg; --yaw: -4deg; --roll: 3deg;
+  }
+  .product-visual[data-assembly] .product-layer {
+    --approach:
+      translate3d(calc(var(--x) * var(--travel)), calc(var(--y) * var(--travel)), calc(var(--z) * var(--travel)))
+      rotateX(calc(var(--pitch) * var(--travel))) rotateY(calc(var(--yaw) * var(--travel)))
+      rotateZ(calc(var(--roll) * var(--travel))) var(--pose, rotateY(0deg));
+  }
+  .product-visual[data-assembly=waiting] .product-layer { transform: var(--approach); }
+  .product-visual[data-assembly=playing] .product-layer {
+    animation: school-arrive 1300ms var(--motion-ease) var(--delay) backwards;
+  }
+  @keyframes school-arrive {
+    from { transform: var(--approach); }
+    to { transform: translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) var(--pose, rotateY(0deg)); }
+  }
+  /* A steeper approach keeps the invoice clear of the adjacent copy. */
+  @media (960px < width <= 1320px) {
+    .product-layer.invoice { --x: -14%; --y: -52%; --z: 20px; }
+  }
+  @media (max-width: 960px) {
+    .product-visual { --travel: .58; }
+    .product-layer.invoice { --delay: 100ms; }
+    .product-layer.phone { --delay: 190ms; }
+    .product-layer.schedule { --y: 20%; --delay: 280ms; }
+  }
+  [data-reveal="school"].entering > * {
+    animation: reveal-line var(--motion-enter) var(--motion-ease) backwards;
+  }
+  [data-reveal="school"].entering .product-headline { animation-delay: 90ms; }
+  [data-reveal="school"].entering .product-description { animation-delay: 180ms; }
+  [data-reveal="school"].entering ul { animation-delay: 270ms; }
+  [data-reveal="school"].entering .button { animation-delay: 360ms; }
+}
+
+.catalog {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: min(var(--space-lg), 6svh);
+  overflow-wrap: anywhere;
+}
+.catalog > article { scroll-margin-top: 2rem; min-width: 0; }
+.catalog .product-showcase { flex: 1 1 100%; margin-top: 0; }
+/* The timetable extends below the screenshot stage. */
+.catalog .product-showcase:not(:last-child) { margin-bottom: var(--space-md); }
+.catalog-card {
+  flex: 1 1 28rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: 1.25rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.catalog-cover { width: 100%; max-height: 18rem; object-fit: contain; border-radius: .75rem; }
+.catalog-card > div { flex: 1 1 14rem; }
+.catalog-card h3 {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  margin: 0;
+  font-size: var(--solution-heading);
+  color: var(--primary);
+  letter-spacing: -.03em;
+}
+.catalog-card h3 img { width: 1.6em; height: 1.6em; object-fit: contain; }
+.catalog-card p { margin-top: .5em; color: var(--muted); line-height: 1.55; }
+.catalog .button { white-space: normal; max-width: 100%; padding-block: .6em; }
+.catalog .button svg { flex: none; }
+.catalog-status { width: 100%; text-align: center; color: var(--muted); }
+.catalog-status :is(a, button) { color: var(--primary); text-decoration: underline; }

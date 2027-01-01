@@ -1,0 +1,194 @@
+#services a { display: block; }
+#services a:is(:hover, :focus-visible) { color: var(--nav-active); }
+
+#services-root { background-color: var(--surface-primary, var(--surface)); }
+.services {
+  max-width: var(--service-width);
+  padding-block: var(--section-padding-block, clamp(64px, 7vw, 112px));
+  touch-action: pan-y pinch-zoom;
+}
+.services h2, .services h3 {
+  margin: 0;
+  font-weight: var(--heading-weight);
+  line-height: 1.16;
+  letter-spacing: var(--heading-tracking);
+}
+.services h2 {
+  font-size: var(--service-heading);
+  text-align: center;
+}
+.services h2 span { color: var(--primary); }
+.service-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  gap: var(--service-gap);
+  align-items: center;
+  margin-top: clamp(1.5rem, 3.2vw, 3rem);
+}
+.service-visual, .service-copy { display: grid; }
+.service-layer {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.service-layer[data-active=true] { opacity: 1; }
+.service-visual {
+  position: relative;
+  perspective: 1100px;
+  aspect-ratio: 10 / 7;
+  isolation: isolate;
+  background: var(--asset-stage);
+}
+.service-visual .service-layer { position: relative; filter: var(--asset-lighting); }
+.service-visual :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+}
+.service-visual .service-layer:not([data-preview]) video,
+.service-visual [data-preview] img { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .service-visual[data-waiting] .service-layer { visibility: hidden; }
+  .service-visual[data-switching] .service-layer {
+    transition: opacity .44s ease-in-out;
+  }
+  .service-visual[data-switching] .service-layer[data-active=false] {
+    transition: opacity .44s ease-in-out, transform .55s var(--motion-ease);
+    transform: translateZ(-68px) rotateY(-12deg) rotateX(3deg);
+  }
+  .service-visual[data-switching] .service-layer[data-active=true] {
+    animation: turn-interface .7s var(--motion-ease) backwards;
+  }
+  .service-copy .service-layer { transition: opacity .24s ease; }
+  .services[data-copy=waiting] .service-copy:not(:focus-within) { clip-path: inset(0 0 100%); }
+  .services[data-copy=playing] .service-layer[data-active=true] :is(h3, p, a) {
+    animation: reveal-line var(--motion-enter) var(--motion-ease) var(--copy-delay, .13s) backwards;
+  }
+  .service-copy p { --copy-delay: .23s; }
+  .service-copy a { --copy-delay: .33s; }
+}
+@keyframes turn-interface {
+  from { transform: translateZ(-60px) rotateY(10deg) rotateX(-3deg); }
+  to { transform: none; }
+}
+.service-copy .service-layer {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  justify-items: start;
+}
+.services h3 {
+  font-size: var(--service-title);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.service-copy p {
+  color: var(--muted);
+  font-size: var(--product-description);
+  line-height: 1.65;
+  margin-block: 1em 1.15em;
+  text-wrap: pretty;
+}
+.service-copy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .55em;
+  color: var(--primary);
+  font-size: var(--product-description);
+  font-weight: var(--heading-weight);
+}
+.service-copy svg { transition: transform var(--product-fade) var(--product-ease); }
+.service-copy a:is(:hover, :focus-visible) svg { transform: translateX(.24em); }
+
+.service-pagination {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  margin: var(--space-md) auto 0;
+}
+.service-pagination button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+/* Extend the hit areas outwards without widening the gap between indicators. */
+.service-page { position: relative; padding-inline: 28px 7px; }
+.service-page + .service-page { padding-inline: 7px 28px; }
+.service-track {
+  width: 9px;
+  height: 9px;
+  border-radius: 9px;
+  background: var(--service-dot);
+  overflow: hidden;
+  transition: width .5s ease-in-out, background-color .4s ease-in-out;
+}
+.service-page[aria-pressed=true] .service-track {
+  width: 36px;
+  background-color: var(--service-track);
+}
+.service-progress {
+  display: block;
+  height: 100%;
+  background: var(--service-fill);
+  border-radius: inherit;
+  animation: service-progress 8s linear both;
+}
+@keyframes service-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+.service-playback {
+  position: absolute;
+  inset-inline-start: 100%;
+  border-radius: 50%;
+  color: var(--muted);
+  transition: color var(--product-fade);
+}
+.service-playback svg { width: 14px; height: 14px; fill: currentColor; }
+.service-playback:is(:hover, :focus-visible) { color: var(--primary); }
+.service-page:focus-visible { outline: none; }
+.service-page:focus-visible .service-track {
+  outline: 3px solid var(--focus);
+  outline-offset: 5px;
+}
+.service-tooltip {
+  position: absolute;
+  bottom: 100%;
+  width: max-content;
+  max-width: 70vw;
+  padding: .5em .85em;
+  font-size: .875rem;
+  color: var(--foreground);
+  background: var(--surface);
+  border-radius: .6em;
+  box-shadow: var(--nav-shadow);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.service-page:focus-visible .service-tooltip { opacity: 1; }
+@media (hover: hover) {
+  .service-page[aria-pressed=false]:hover .service-track { background-color: var(--accent); }
+  .service-pagination:has(.service-page:hover) .service-page:not(:hover) .service-tooltip { opacity: 0; }
+  .service-page:hover .service-tooltip { opacity: 1; transition-delay: .25s; }
+}
+@media (max-width: 860px) {
+  .service-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 640px) {
+  .services h2 { font-size: min(var(--service-heading), 9vw); }
+  .services h3 { font-size: min(var(--service-title), 7.5vw); }
+  .service-copy p { margin-block: .75em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-track, .service-tooltip, .service-copy svg { transition: none; }
+  .service-page[aria-pressed=true] .service-track { background-color: var(--service-fill); }
+  .service-copy a:is(:hover, :focus-visible) svg { transform: none; }
+}
