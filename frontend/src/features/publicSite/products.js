@@ -7,7 +7,8 @@ function screen(name, widths, width = 390, height = 844) {
   return { src: school + name, darkSrc: school + 'dark/' + name, widths, width, height }
 }
 
-export const schoolShowcase = {
+const schoolShowcase = {
+  slug: 'school-management-system',
   name: 'AsanSchool',
   headline: 'Complete school management, simplified.',
   description: 'One integrated platform for managing every aspect of your school.',
@@ -41,25 +42,12 @@ export const schoolShowcase = {
   ]
 }
 
-// The existing catalog uses the generic slug for the school platform.
-const schoolSlugs = new Set(['school-management-system', 'asan-school', 'asanschool'])
-
-function priority(product) {
-  return (product.is_featured ? 2 : 0) + (product.school ? 1 : 0)
-}
-
-export function publishedProducts(records) {
-  return records
-    .filter(item => item?.name && item.slug)
-    .map(item => {
-      const url = item.product_url || item.cta_url || ''
-      return {
-        ...item,
-        name: item.slug === 'school-management-system' && item.name === 'School Management System'
-          ? schoolShowcase.name : item.name,
-        url: /^(https?:\/\/|\/(?!\/))/i.test(url) ? url : '',
-        school: schoolSlugs.has(item.slug),
-      }
-    })
-    .sort((a, b) => priority(b) - priority(a))
-}
+export const products = [
+  schoolShowcase,
+  {
+    slug: 'pakhlai',
+    name: 'Pakhlai',
+    description: 'Restaurant Management System',
+    url: 'https://pakhlai.com/',
+  },
+]

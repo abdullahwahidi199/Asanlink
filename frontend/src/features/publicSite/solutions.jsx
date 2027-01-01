@@ -20,7 +20,7 @@ const solutions = [
   }
 ]
 
-function SolutionPanel({ solution, products }) {
+function SolutionPanel({ solution }) {
   const { title, description, menu, action } = solution
   const [hover, setHover] = useState(false)
   const [focus, setFocus] = useState(false)
@@ -72,13 +72,13 @@ function SolutionPanel({ solution, products }) {
         </button>
       </div>
       <div ref={summary} className="solution-details" id={id + '-details'} hidden={!details}>
-        {menu === 'services' ? <ServiceLinks /> : <ProductLinks products={products} />}
+        {menu === 'services' ? <ServiceLinks /> : <ProductLinks />}
       </div>
     </article>
   )
 }
 
-export function Solutions({ products }) {
+export function Solutions() {
   return (
     <section data-variant="v3" id="solutions" className="solutions container" aria-labelledby="solutions-title">
       <div className="solutions-intro" data-reveal="rise">
@@ -86,7 +86,7 @@ export function Solutions({ products }) {
         <p>Ready-to-use products and solutions built around your business.</p>
       </div>
       <div className="solution-list">
-        {solutions.map(solution => <SolutionPanel key={solution.model} solution={solution} products={products} />)}
+        {solutions.map(solution => <SolutionPanel key={solution.model} solution={solution} />)}
       </div>
     </section>
   )

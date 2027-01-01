@@ -1,9 +1,10 @@
-export function ProductLinks({ products }) {
+import { products } from './products.js'
+
+export function ProductLinks() {
   return <ul>
     {products.map(product => (
-      <li key={product.id}><a href={'#product-' + product.slug}>{product.name}</a></li>
+      <li key={product.slug}><a href={'#product-' + product.slug}>{product.name}</a></li>
     ))}
-    {!products.length && <li><a href="#our-products">Our products</a></li>}
   </ul>
 }
 

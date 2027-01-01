@@ -1,4 +1,5 @@
 import { ArrowUp, Mail } from 'lucide-react'
+import { products } from './products.js'
 import { inbox, whatsapp } from './contactInfo.js'
 
 function Brand() {
@@ -48,17 +49,16 @@ function revisitService(event) {
   document.getElementById('our-services').scrollIntoView()
 }
 
-export default function Footer({ products }) {
+export default function Footer() {
   return <footer className="site-footer">
     <div className="container" data-reveal="footer">
       <div className="footer-grid">
         <Brand />
         <nav aria-labelledby="footer-products">
           <h2 id="footer-products">Products</h2>
-          {products.map(({ id, slug, name, url }) =>
-            <a key={id} href={url || '#product-' + slug}>{name}</a>
+          {products.map(({ slug, name, url }) =>
+            <a key={slug} href={url || '#product-' + slug}>{name}</a>
           )}
-          {!products.length && <a href="#our-products">Our products</a>}
         </nav>
         <nav aria-labelledby="footer-services">
           <h2 id="footer-services">Services</h2>

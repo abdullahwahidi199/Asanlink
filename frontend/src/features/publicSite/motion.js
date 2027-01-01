@@ -4,7 +4,7 @@ function show(group) {
   group.classList.remove('waiting', 'entering')
 }
 
-export function observeReveals(root) {
+function observeReveals(root) {
   const stops = Array.from(root.querySelectorAll('[data-reveal]'), group => {
     const cue = group.querySelector('.footer-brand, .product-copy > h3, .contact-methods > a') ?? group
     group.classList.add('waiting')
@@ -59,7 +59,7 @@ export function bindEntrances(root) {
   }
 }
 
-// The catalog can change the height above the requested section after mount.
+// Recheck the section position after the local fonts finish loading.
 export function alignAnchor() {
   const target = document.getElementById(location.hash.slice(1))
   if (!target) return

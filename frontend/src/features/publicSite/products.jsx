@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, GraduationCap } from 'lucide-react'
-import { observeReveals } from './motion.js'
-import { schoolShowcase } from './products.js'
-import { resolveMediaUrl } from '../../services/publicWebsiteService'
+import { products } from './products.js'
 import { useTheme } from '../../context/ThemeContext'
 import { onEntrance, preloadNear, reducedMotion } from './visibility.js'
 
@@ -112,22 +110,20 @@ function ProductVisual({ layers }) {
   </div>
 }
 
-
 function ProductAction({ product }) {
-  const label = product.url ? product.cta_label || 'Explore ' + product.name : 'Contact us'
   return <a className="button primary" href={product.url || '#contact'}>
-    {label} <ArrowRight />
+    {product.url ? 'Explore ' + product.name : 'Contact us'} <ArrowRight />
   </a>
 }
 
 function SchoolShowcase({ product }) {
-  const { headline, description, capabilities, layers } = schoolShowcase
-  return <article className="product-showcase" data-product="asanschool" id={'product-' + product.slug}
-    aria-labelledby={product.slug + '-name'}>
+  const { slug, name, headline, description, capabilities, layers } = product
+  return <article className="product-showcase" data-product="asanschool" id={'product-' + slug}
+    aria-labelledby={slug + '-name'}>
     <div className="product-copy" data-reveal="school">
-      <h3 id={product.slug + '-name'}><GraduationCap />{product.name}</h3>
-      <p className="product-headline">{product.short_description || headline}</p>
-      <p className="product-description">{product.full_description || description}</p>
+      <h3 id={slug + '-name'}><GraduationCap />{name}</h3>
+      <p className="product-headline">{headline}</p>
+      <p className="product-description">{description}</p>
       <ul>{capabilities.map(([SymbolIcon, label]) =>
         <li key={label}><SymbolIcon />{label}</li>
       )}</ul>
@@ -138,44 +134,28 @@ function SchoolShowcase({ product }) {
 }
 
 function ProductCard({ product }) {
-  const image = product.cover_image?.url ? product.cover_image :
-    product.media_items?.find(item => item.asset?.url && item.asset.kind === 'image')?.asset
-  const description = product.short_description || product.full_description
   return <article className="catalog-card" id={'product-' + product.slug}
     aria-labelledby={product.slug + '-name'} data-reveal="rise">
-    {image && <img className="catalog-cover" src={resolveMediaUrl(image.url)}
-      alt={image.alt_text || ''} loading="lazy" />}
     <div>
-      <h3 id={product.slug + '-name'}>
-        {product.logo?.url && <img src={resolveMediaUrl(product.logo.url)} alt="" loading="lazy" />}
-        {product.name}
-      </h3>
-      {description && <p>{description}</p>}
+      <h3 id={product.slug + '-name'}>{product.name}</h3>
+      <p>{product.description}</p>
     </div>
     <ProductAction product={product} />
   </article>
 }
 
-export default function Products({ products, status, retry }) {
-  const catalog = useRef(null)
-  useLayoutEffect(() => observeReveals(catalog.current), [products])
-
+export default function Products() {
   return <section className="products" id="our-products" aria-labelledby="products-title">
     <div className="container" id="projects">
       <div data-reveal="rise">
         <h2 id="products-title">Our <span>products</span></h2>
         <p>Purpose-built software for real-world operations.</p>
       </div>
-      <div className="catalog" ref={catalog} aria-busy={status === 'loading'}>
-        {products.map(product => product.school
-          ? <SchoolShowcase key={product.id} product={product} />
-          : <ProductCard key={product.id} product={product} />
+      <div className="catalog">
+        {products.map(product => product.layers
+          ? <SchoolShowcase key={product.slug} product={product} />
+          : <ProductCard key={product.slug} product={product} />
         )}
-        {!products.length && <div className="catalog-status" role="status">
-          {status === 'loading' && 'Loading products…'}
-          {status === 'error' && <>Products are temporarily unavailable. <button onClick={retry}>Retry</button></>}
-          {status === 'ready' && <a href="#contact">Contact us about your software needs</a>}
-        </div>}
       </div>
     </div>
   </section>

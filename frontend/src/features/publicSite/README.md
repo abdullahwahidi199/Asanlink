@@ -6,8 +6,8 @@ This is the production homepage adapted from [asanlink-landing-pages at 6f4fa56]
 
 ## Content
 
-- Publish products under `/website/products`. The navigation, product section and footer share the response from `/api/public/v1/products/`. Featured products appear first.
-- The slugs `school-management-system`, `asanschool` and `asan-school` use the illustrated AsanSchool showcase. Other products use their published name, description, logo and cover when available. Without a destination URL, the product action links to the inquiry form.
+- The homepage, product menus and footer use the fixed list in `products.js`. Edit that file and rebuild the frontend to change the products. Dashboard edits and the public API have no effect on this list.
+- AsanSchool uses the bundled screenshots and links to the inquiry form. Pakhlai links to `https://pakhlai.com/`.
 - Edit `contactInfo.js` to update email and phone. The WhatsApp link uses the same number. The form opens a draft in the visitor’s email app.
 - The theme switch shares the workspace preference.
 

@@ -1,35 +1,25 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import test from 'node:test'
-import { publishedProducts } from './products.js'
+import { products } from './products.js'
 
-test('the catalog stays empty when nothing is published', () => {
-  assert.deepEqual(publishedProducts([]), [])
-  assert.deepEqual(publishedProducts([null, {}, { name: 'Incomplete' }]), [])
+test('the homepage always includes AsanSchool and Pakhlai in display order', () => {
+  assert.deepEqual(products.map(product => product.name), ['AsanSchool', 'Pakhlai'])
+  assert.deepEqual(products.map(product => product.slug), ['school-management-system', 'pakhlai'])
+  assert.equal(products[1].url, 'https://pakhlai.com/')
 })
 
-test('featured products come first, followed by the school showcase and remaining products in display order', () => {
-  const items = [
-    { name: 'Pakhlai', slug: 'pakhlai' },
-    { name: 'Another product', slug: 'another' },
-    { name: 'School Management System', slug: 'school-management-system' },
-    { name: 'Featured', slug: 'featured', is_featured: true },
-  ]
-  const products = publishedProducts(items)
-  assert.deepEqual(products.map(item => item.name), ['Featured', 'AsanSchool', 'Pakhlai', 'Another product'])
-  assert.equal(products[1].school, true)
-  assert.equal(items[2].name, 'School Management System')
-})
-
-test('product links use the published product or CTA URL and leave missing destinations to the contact link', () => {
-  const item = { name: 'Product', slug: 'product', cta_url: '/details' }
-  const [external, relative, missing, unsafe] = publishedProducts([
-    { ...item, product_url: 'https://example.org/product' },
-    item,
-    { ...item, cta_url: '' },
-    { ...item, cta_url: 'javascript:void(0)' },
-  ])
-  assert.equal(external.url, 'https://example.org/product')
-  assert.equal(relative.url, '/details')
-  assert.equal(missing.url, '')
-  assert.equal(unsafe.url, '')
+test('all desktop and mobile school screenshots are bundled for both themes', () => {
+  const { layers } = products[0]
+  assert.deepEqual(layers.map(layer => layer.placement), ['dashboard', 'invoice', 'schedule', 'phone'])
+  for (const layer of layers) {
+    for (const image of [layer, layer.mobile].filter(Boolean)) {
+      for (const base of [image.src, image.darkSrc].filter(Boolean)) {
+        for (const width of image.widths) {
+          const asset = base + '-' + width + '.webp'
+          assert.ok(existsSync(new URL('../../../public' + asset, import.meta.url)), asset)
+        }
+      }
+    }
+  }
 })

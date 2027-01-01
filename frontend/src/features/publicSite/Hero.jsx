@@ -57,7 +57,7 @@ function startIntro(signal) {
   signal.addEventListener('abort', skip, { once: true })
 }
 
-export default function Hero({ products }) {
+export default function Hero() {
   const heroRef = useRef(null)
   const { theme, toggleTheme } = useTheme()
 
@@ -104,7 +104,7 @@ export default function Hero({ products }) {
           <div className="nav-item">
             <button aria-expanded="false" aria-controls="products">Products <ChevronDown /></button>
             <div id="products" className="panel" hidden>
-              <ProductLinks products={products} />
+              <ProductLinks />
             </div>
           </div>
           <div className="nav-item">
