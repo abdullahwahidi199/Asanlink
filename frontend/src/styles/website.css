@@ -14,6 +14,12 @@
 .website-resource .form-grid { align-items: start; }
 .website-config input[type='color'] { min-height: 3rem; padding: 0.25rem; }
 
+.website-inquiries .table td { overflow-wrap: anywhere; }
+.inquiry-details { display: grid; gap: 1rem; margin: 0; overflow-wrap: anywhere; }
+.inquiry-details dt { color: var(--text-secondary); font-size: var(--font-size-meta); }
+.inquiry-details dd { margin: 0.25rem 0 0; white-space: pre-wrap; line-height: 1.5; }
+.inquiry-details a { color: var(--primary); }
+
 @media (max-width: 640px) {
   .website-resource__header { align-items: stretch; flex-direction: column; }
   .website-resource__header .button { width: 100%; }

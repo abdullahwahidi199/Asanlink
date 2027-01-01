@@ -656,3 +656,28 @@ class Integration(PublishableModel, OrderedModel):
 
     def __str__(self):
         return self.name
+
+
+class Inquiry(models.Model):
+    class Category(models.TextChoices):
+        SCHOOL = "AsanSchool", "AsanSchool"
+        RESTAURANT = "Restaurant management software", "Restaurant management software"
+        COURSE = "Course management software", "Course management software"
+        CUSTOM = "Custom software development", "Custom software development"
+        WEB_MOBILE = "Web & mobile applications", "Web & mobile applications"
+        OTHER = "Other inquiries", "Other inquiries"
+
+    name = models.CharField(max_length=160)
+    organization = models.CharField(max_length=200, blank=True)
+    email = models.EmailField(blank=True)
+    phone = models.CharField(max_length=32, blank=True)
+    category = models.CharField(max_length=64, choices=Category.choices)
+    message = models.TextField(max_length=5000)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        verbose_name_plural = "inquiries"
+
+    def __str__(self):
+        return f"{self.name} — {self.category}"

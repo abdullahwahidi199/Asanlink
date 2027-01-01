@@ -8,7 +8,10 @@ This is the production homepage adapted from [asanlink-landing-pages at 6f4fa56]
 
 - The homepage, product menus and footer use the fixed list in `products.js`. Edit that file and rebuild the frontend to change the products. Dashboard edits and the public API have no effect on this list.
 - AsanSchool uses the bundled screenshots and links to the inquiry form. Pakhlai links to `https://pakhlai.com/`.
-- Edit `contactInfo.js` to update email and phone. The WhatsApp link uses the same number. The form opens a draft in the visitor’s email app.
+- Edit `contactInfo.js` to update email and phone. The WhatsApp link uses the same number.
+- The form submits to `POST /api/public/v1/inquiries/`. Django stores each inquiry. Staff with `website.view` and `website.contact.manage` can read them at `/website/inquiries`.
 - The theme switch shares the workspace preference.
+
+Before deploying the form, run `python manage.py migrate` from `backend/` and restart Django. Build the frontend with `VITE_API_URL` pointing to the production API (for example, `/api` for a same-origin deployment).
 
 From `frontend/`, run `node --test src/features/publicSite/products.test.js` to check catalog behavior and `npm run build` to build the complete frontend.

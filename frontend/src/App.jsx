@@ -25,6 +25,7 @@ import FinanceReportsPage from './features/finance/pages/FinanceReportsPage'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 import workspaceStyles from './workspace.css?inline'
+import InquiriesPage from './features/website/InquiriesPage'
 import WebsiteLayout from './features/website/WebsiteLayout'
 import {
   BrandingWebsitePage,
@@ -76,6 +77,7 @@ function WorkspaceRoutes() {
           <Route path="website" element={<ProtectedRoute permission="website.view"><WebsiteLayout /></ProtectedRoute>}>
             <Route index element={<Navigate to="general" replace />} />
             <Route path="general" element={<GeneralWebsitePage />} />
+            <Route path="inquiries" element={<ProtectedRoute permission="website.contact.manage"><InquiriesPage /></ProtectedRoute>} />
             <Route path="company" element={<CompanyWebsitePage />} />
             <Route path="branding" element={<BrandingWebsitePage />} />
             <Route path="navigation" element={<NavigationWebsitePage />} />

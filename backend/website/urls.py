@@ -9,6 +9,7 @@ from .views import (
     ContactSettingsView,
     FeatureViewSet,
     FooterSettingsView,
+    InquiryListView,
     IntegrationViewSet,
     LandingSectionViewSet,
     MediaAssetViewSet,
@@ -38,6 +39,7 @@ router.register("integrations", IntegrationViewSet, basename="website-integratio
 router.register("contact-channels", ContactChannelViewSet, basename="website-contact-channel")
 
 urlpatterns = [
+    path("inquiries/", InquiryListView.as_view(), name="website-inquiries"),
     path("settings/", WebsiteSettingsView.as_view(), name="website-settings"),
     path("company/", CompanyProfileView.as_view(), name="website-company"),
     path("branding/", BrandingSettingsView.as_view(), name="website-branding"),
@@ -46,4 +48,3 @@ urlpatterns = [
     path("footer/", FooterSettingsView.as_view(), name="website-footer"),
     *router.urls,
 ]
-

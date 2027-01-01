@@ -11,6 +11,7 @@ from accounts.models import Role, User
 from accounts.services import seed_authorization
 
 from .models import (
+    Inquiry,
     Integration,
     LandingSection,
     MediaAsset,
@@ -65,6 +66,67 @@ class WebsiteCMSAPITests(APITestCase):
             is_visible=is_visible,
             **kwargs,
         )
+
+    inquiry = {
+        "name": "Samira",
+        "organization": "Demo Academy",
+        "email": "samira@example.org",
+        "phone": "",
+        "category": "AsanSchool",
+        "message": "Can we arrange a demonstration?",
+    }
+
+    def test_public_inquiry_saves_contact_details_without_exposing_them(self):
+        url = reverse("public-inquiries-v1")
+        for contact in ({"email": "samira@example.org"}, {"email": "", "phone": "+93 76 000 0000"}):
+            payload = {**self.inquiry, **contact}
+            response = self.client.post(url, payload, format="json")
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+            self.assertEqual(response.data, {"received": True})
+            self.assertTrue(Inquiry.objects.filter(**payload).exists())
+        self.assertEqual(self.client.get(url).status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        self.assertNotIn("inquiries", self.client.get(reverse("public-site-v1")).data)
+
+    def test_inquiry_validation_rejects_incomplete_and_invalid_requests(self):
+        for field, value in (
+            ("email", ""), ("email", "invalid"), ("phone", "123"),
+            ("name", "   "), ("message", ""), ("category", "unknown"),
+            ("message", "x" * 5001),
+        ):
+            with self.subTest(field=field, value_length=len(value)):
+                response = self.client.post(
+                    reverse("public-inquiries-v1"), {**self.inquiry, field: value}, format="json"
+                )
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
+                self.assertIn(field, response.data["error"]["details"])
+        self.assertEqual(Inquiry.objects.count(), 0)
+
+    def test_inquiries_are_private_searchable_and_paginated(self):
+        first = Inquiry.objects.create(**self.inquiry)
+        last = Inquiry.objects.create(**{**self.inquiry, "name": "Amir", "message": "Custom requirements"})
+        url = reverse("website-inquiries")
+        self.assertEqual(self.client.get(url).status_code, status.HTTP_401_UNAUTHORIZED)
+        self.authenticate(self.manager)
+        self.assertEqual(self.client.get(url).status_code, status.HTTP_403_FORBIDDEN)
+        self.authenticate(self.admin)
+        page = self.client.get(url, {"page_size": 1})
+        self.assertEqual(page.status_code, status.HTTP_200_OK, page.data)
+        self.assertIn("no-store", page["Cache-Control"])
+        self.assertEqual(page.data["count"], 2)
+        self.assertEqual(page.data["results"][0]["id"], last.pk)
+        second = self.client.get(url, {"page_size": 1, "page": 2})
+        self.assertEqual(second.data["results"][0]["id"], first.pk)
+        results = self.client.get(url, {"search": "demonstration"}).data["results"]
+        self.assertEqual(len(results), 1)
+        for field, value in self.inquiry.items():
+            self.assertEqual(results[0][field], value)
+
+    def test_public_inquiry_rate_limit(self):
+        url = reverse("public-inquiries-v1")
+        for _ in range(10):
+            self.assertEqual(self.client.post(url, {}, format="json").status_code, 400)
+        self.assertEqual(self.client.post(url, self.inquiry, format="json").status_code, 429)
+        self.assertFalse(Inquiry.objects.exists())
 
     def test_public_site_is_anonymous_and_contains_only_public_shape(self):
         response = self.client.get(reverse("public-site-v1"))

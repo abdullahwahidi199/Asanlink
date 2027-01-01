@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Check, ChevronDown } from 'lucide-react'
 
 // DOM focus stays on the non-editable trigger. Previewing a choice never
-// changes the value used in the email draft until the visitor commits it.
+// changes the submitted value until the visitor commits it.
 export function CategoryPicker({ id, name, options, onEdit, required, ...validation }) {
   const control = useRef(null)
   const list = useRef(null)

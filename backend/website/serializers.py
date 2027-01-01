@@ -1,4 +1,5 @@
 import copy
+import re
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
@@ -11,6 +12,7 @@ from .models import (
     ContactSettings,
     Feature,
     FooterSettings,
+    Inquiry,
     Integration,
     LandingSection,
     MediaAsset,
@@ -40,6 +42,26 @@ class CleanModelSerializer(serializers.ModelSerializer):
                 "non_field_errors": exc.messages
             }
             raise serializers.ValidationError(details) from exc
+        return attrs
+
+
+class InquirySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Inquiry
+        fields = ("id", "name", "organization", "email", "phone", "category", "message", "created_at")
+        read_only_fields = ("id", "created_at")
+
+    def validate_phone(self, value):
+        if value and (
+            not re.fullmatch(r"\+?[0-9(). -]+", value)
+            or not 7 <= len(re.sub(r"[^0-9]", "", value)) <= 15
+        ):
+            raise serializers.ValidationError("Enter a phone number with 7 to 15 digits.")
+        return value
+
+    def validate(self, attrs):
+        if not attrs.get("email") and not attrs.get("phone"):
+            raise serializers.ValidationError({"email": "Enter an email address or phone number."})
         return attrs
 
 

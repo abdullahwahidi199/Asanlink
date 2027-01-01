@@ -212,6 +212,8 @@
   min-height: var(--field-height);
   font-size: 1rem;
 }
+.inquiry-actions .button:disabled { cursor: wait; opacity: .7; }
+.inquiry-actions p[data-error="true"] { color: var(--field-error); }
 .inquiry-actions .button:active { background-color: var(--submit-active); }
 .inquiry-actions p {
   font-size: .875rem;

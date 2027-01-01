@@ -5,8 +5,10 @@ from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
+from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from accounts.authorization import HasSystemPermission
@@ -19,6 +21,7 @@ from .models import (
     ContactSettings,
     Feature,
     FooterSettings,
+    Inquiry,
     Integration,
     LandingSection,
     MediaAsset,
@@ -38,6 +41,7 @@ from .serializers import (
     ContactSettingsSerializer,
     FeatureSerializer,
     FooterSettingsSerializer,
+    InquirySerializer,
     IntegrationSerializer,
     LandingSectionSerializer,
     MediaAssetSerializer,
@@ -338,6 +342,38 @@ class ContactChannelViewSet(ReorderMixin, WebsiteModelViewSet):
     search_fields = ("label", "value", "url", "channel_type")
     ordering_fields = ("label", "display_order", "channel_type", "is_visible", "updated_at")
     ordering = ("display_order", "id")
+
+
+class InquiryThrottle(AnonRateThrottle):
+    scope = "public_inquiries"
+    rate = "10/min"
+
+
+class PublicInquiryView(APIView):
+    authentication_classes = ()
+    permission_classes = (AllowAny,)
+    throttle_classes = (InquiryThrottle,)
+
+    def post(self, request):
+        serializer = InquirySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response({"received": True}, status=status.HTTP_201_CREATED)
+
+
+class InquiryListView(ListAPIView):
+    permission_classes = (IsAuthenticated, HasSystemPermission)
+    required_permissions = ("website.view", "website.contact.manage")
+    queryset = Inquiry.objects.all()
+    serializer_class = InquirySerializer
+    search_fields = ("name", "organization", "email", "phone", "category", "message")
+    ordering_fields = ("created_at",)
+    ordering = ("-created_at", "-id")
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        response["Cache-Control"] = "private, no-store"
+        return response
 
 
 class PublicAPIView(APIView):

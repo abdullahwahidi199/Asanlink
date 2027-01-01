@@ -19,6 +19,10 @@ const requestPayload = (payload) => containsFile(payload)
   : { data: payload, config: undefined }
 
 const websiteService = {
+  async listInquiries(params, signal) {
+    const { data } = await api.get('website/inquiries/', { params, signal })
+    return data
+  },
   async getConfig(name) {
     const { data } = await api.get(`website/${name}/`)
     return data

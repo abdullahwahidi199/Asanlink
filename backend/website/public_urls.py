@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     PublicBrandingView,
     PublicCompanyView,
+    PublicInquiryView,
     PublicIntegrationsView,
     PublicNavigationView,
     PublicProductDetailView,
@@ -13,6 +14,7 @@ from .views import (
 
 
 urlpatterns = [
+    path("inquiries/", PublicInquiryView.as_view(), name="public-inquiries-v1"),
     path("site/", PublicSiteView.as_view(), name="public-site-v1"),
     path("company/", PublicCompanyView.as_view(), name="public-company-v1"),
     path("branding/", PublicBrandingView.as_view(), name="public-branding-v1"),

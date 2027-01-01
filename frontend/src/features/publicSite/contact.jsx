@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import axios from 'axios'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { fieldError, getApiError } from '../../services/errorService'
 import ContactIllustration from './contact-illustration.jsx'
 import { CategoryPicker } from './category-picker.jsx'
 import { onEntrance } from './visibility.js'
@@ -22,24 +24,12 @@ function checkInquiry(form) {
   if (!email.value && !phone.value.trim()) errors.email = 'Enter an email address or phone number.'
   else if (!email.validity.valid) errors.email = 'Enter a valid email address.'
   const tel = phone.value.trim()
-  if (tel && (!/^\+?[\d\s().-]+$/.test(tel) || !/^\d{7,15}$/.test(tel.replace(/\D/g, '')))) {
+  if (tel && (!/^\+?[\d ().-]+$/.test(tel) || !/^\d{7,15}$/.test(tel.replace(/\D/g, '')))) {
     errors.phone = 'Enter a phone number with 7 to 15 digits.'
   }
   if (!category.value) errors.category = 'Choose an inquiry category.'
   if (!message.value.trim()) errors.message = 'Tell us about your requirements.'
   return errors
-}
-
-function draftLink(form) {
-  const { name, organization, email, phone, category, message } = form.elements
-  const body = [
-    'Name: ' + name.value.trim(),
-    organization.value.trim() && 'Organization: ' + organization.value.trim(),
-    email.value && 'Email: ' + email.value,
-    phone.value.trim() && 'Phone / WhatsApp: ' + phone.value.trim()
-  ].filter(Boolean).join('\r\n') + '\r\n\r\n' + message.value.trim().replace(/\r?\n/g, '\r\n')
-  return 'mailto:' + inbox + '?subject=' + encodeURIComponent('Inquiry about ' + category.value)
-    + '&body=' + encodeURIComponent(body)
 }
 
 function Field({ label, error, as: Control = 'input', name, children, ...props }) {
@@ -54,8 +44,9 @@ function Field({ label, error, as: Control = 'input', name, children, ...props }
 
 function InquiryForm() {
   const [errors, setErrors] = useState({})
-  const [draft, setDraft] = useState(false)
-  const lastOpen = useRef(-Infinity)
+  const [sending, setSending] = useState(false)
+  const [notice, setNotice] = useState(null)
+  const [pickerKey, setPickerKey] = useState(0)
   const inquiry = useRef(null)
 
   useLayoutEffect(() => {
@@ -89,43 +80,78 @@ function InquiryForm() {
     return finish
   }, [])
 
-  function compose(event) {
+  async function submit(event) {
     event.preventDefault()
+    if (sending) return
     const form = event.currentTarget
     const problems = checkInquiry(form)
+    setNotice(null)
     setErrors(problems)
     const first = Object.keys(problems)[0]
     if (first) {
-      requestAnimationFrame(() => form.querySelector('#contact-' + first).focus())
+      requestAnimationFrame(() => form.querySelector('#contact-' + first)?.focus())
       return
     }
-    // A mail handler can open outside the browser. Never infer delivery from it.
-    if (performance.now() - lastOpen.current < 1500) return
-    lastOpen.current = performance.now()
-    setDraft(true)
-    window.location.href = draftLink(form)
+
+    const payload = Object.fromEntries(new FormData(form))
+    setSending(true)
+    try {
+      // Public requests must not send workspace credentials or redirect to login.
+      const response = await axios.post('public/v1/inquiries/', payload, {
+        baseURL: import.meta.env.VITE_API_URL || '/api',
+        timeout: 15000,
+      })
+      if (response.status !== 201 || response.data?.received !== true) {
+        setNotice({ error: true, text: 'We could not confirm delivery. Please try again or contact us directly.' })
+        return
+      }
+      form.reset()
+      setPickerKey(key => key + 1)
+      setNotice({ text: 'Thank you! We received your inquiry.' })
+    } catch (error) {
+      const { fields, message, status } = getApiError(error, 'We could not send your inquiry. Please try again.')
+      const problems = {}
+      for (const name of Object.keys(payload)) {
+        const detail = fieldError(fields, name)
+        if (detail) problems[name] = detail
+      }
+      setErrors(problems)
+      const first = Object.keys(problems)[0]
+      if (first) requestAnimationFrame(() => form.querySelector('#contact-' + first)?.focus())
+      const text = status === 429 ? 'Too many attempts. Please wait a minute and try again.'
+        : first ? 'Please check the highlighted fields.' : message
+      setNotice({ error: true, text })
+    } finally {
+      setSending(false)
+    }
   }
 
   function edit(form) {
-    setDraft(false)
+    setNotice(null)
     if (Object.keys(errors).length) setErrors(checkInquiry(form))
   }
 
-  return <form className="inquiry" ref={inquiry} noValidate onSubmit={compose} onChange={event => edit(event.currentTarget)} aria-label="Project inquiry">
-    <Field label="Your name" name="name" autoComplete="name" required error={errors.name} />
-    <Field label="Organization" name="organization" autoComplete="organization" />
-    <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
-    <Field label="Phone / WhatsApp" name="phone" type="tel" autoComplete="tel" error={errors.phone} />
-    <Field label="I'm interested in" name="category" as={CategoryPicker} required
-      options={categories} onEdit={edit} error={errors.category} />
-    <Field label="Project requirements" name="message" as="textarea" rows={4} required error={errors.message} />
+  return <form className="inquiry" ref={inquiry} noValidate onSubmit={submit}
+    onChange={event => edit(event.currentTarget)} aria-label="Project inquiry" aria-busy={sending}>
+    <Field label="Your name" name="name" autoComplete="name" required maxLength={160}
+      disabled={sending} error={errors.name} />
+    <Field label="Organization" name="organization" autoComplete="organization" maxLength={200}
+      disabled={sending} error={errors.organization} />
+    <Field label="Email" name="email" type="email" autoComplete="email" maxLength={254}
+      disabled={sending} error={errors.email} />
+    <Field label="Phone / WhatsApp" name="phone" type="tel" autoComplete="tel" maxLength={32}
+      disabled={sending} error={errors.phone} />
+    <Field key={pickerKey} label="I'm interested in" name="category" as={CategoryPicker} required
+      options={categories} onEdit={edit} disabled={sending} error={errors.category} />
+    <Field label="Project requirements" name="message" as="textarea" rows={4} required maxLength={5000}
+      disabled={sending} error={errors.message} />
     <div className="inquiry-actions">
-      <button className="button primary" type="submit" aria-describedby="inquiry-note">
-        Send inquiry <ArrowRight />
+      <button className="button primary" type="submit" aria-describedby="inquiry-note" disabled={sending}>
+        {sending ? 'Sending…' : 'Send inquiry'} <ArrowRight />
       </button>
-      <p id="inquiry-note" role="status">{draft
-        ? 'Send the draft in your email app. If it didn’t open, email ' + inbox + '.'
-        : 'Opens your email app to review and send.'}</p>
+      <p id="inquiry-note" role="status" data-error={notice?.error}>
+        {notice?.text || 'Include an email address or phone number so we can reply.'}
+      </p>
     </div>
     <span className="entrance-cue" aria-hidden="true" />
   </form>
