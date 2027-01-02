@@ -1,23 +1,66 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, GraduationCap } from 'lucide-react'
+import { ArrowRight, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { products } from './products.js'
 import { useTheme } from '../../context/ThemeContext'
-import { onEntrance, preloadNear, reducedMotion } from './visibility.js'
+import { onEntrance, preloadNear, reducedMotion, settleWithin } from './visibility.js'
 
-function capture({ src, darkSrc, widths, width, height }, dark, alt, pending = false) {
+function capture({ src, darkSrc, widths, width, height }, dark, alt, { active, pending } = {}) {
   const base = dark && darkSrc ? darkSrc : src
   const srcSet = widths.map(w => base + '-' + w + '.webp ' + w + 'w').join(', ')
-  return <img key={base} width={width} height={height} data-pending={pending || undefined}
-    sizes="auto, 50vw" loading="lazy" decoding="async" alt={alt}
+  // Auto sizes use the unscaled layout width, even when the layer is enlarged.
+  const sizes = active ? '(max-width: 960px) 90vw, 50vw' : 'auto, 50vw'
+  return <img key={base} width={width} height={height} data-pending={pending}
+    sizes={sizes} loading="lazy" decoding="async" alt={alt}
     srcSet={srcSet} src={base + '-' + widths[0] + '.webp'} />
+}
+
+// A fast scroll can mount lazy images and start the entrance in the same
+// frame. With sizes="auto", decode() can reject before layout selects a URL.
+function decodeCaptures(images, signal) {
+  return Promise.all([...images].map(async img => {
+    if (!img.complete || !img.naturalWidth) {
+      await new Promise((resolve, reject) => {
+        img.addEventListener('load', resolve, { once: true, signal })
+        img.addEventListener('error', reject, { once: true, signal })
+      })
+    }
+    return img.decode()
+  }))
+}
+
+function ScreenshotPreview({ image, dark, alt, onClose }) {
+  const dialog = useRef(null)
+  const [zoomed, setZoomed] = useState(false)
+  const base = dark && image.darkSrc ? image.darkSrc : image.src
+  const src = base + '-' + image.widths.at(-1) + '.webp'
+  useLayoutEffect(() => { dialog.current.showModal() }, [])
+
+  return <dialog className="product-preview" ref={dialog} aria-label="Enlarged screenshot"
+    onClose={onClose} onClick={event => {
+      if (event.target === event.currentTarget) event.currentTarget.close()
+    }}>
+    <div className="preview-tools">
+      <button type="button" aria-label={zoomed ? 'Fit to screen' : 'Zoom in'} onClick={() => setZoomed(!zoomed)}>
+        {zoomed ? <ZoomOut /> : <ZoomIn />}
+      </button>
+      <button type="button" aria-label="Close preview" onClick={() => dialog.current.close()}>
+        <X />
+      </button>
+    </div>
+    <div className="preview-scroll" data-zoomed={zoomed} tabIndex={zoomed ? 0 : undefined}>
+      <img src={src} alt={alt} data-wide={image.width > image.height} />
+    </div>
+  </dialog>
 }
 
 function ProductVisual({ layers }) {
   const visual = useRef(null)
+  const [active, setActive] = useState(null)
+  const [preview, setPreview] = useState(null)
   const [compact, setCompact] = useState(() => matchMedia('(max-width: 600px)').matches)
   const [load, setLoad] = useState(!window.IntersectionObserver)
   const { theme } = useTheme()
-  const dark = theme === 'dark'
+  const dark = theme === 'dark' && layers.some(layer => layer.darkSrc || layer.mobile?.darkSrc)
   // Until the screenshots first enter range, follow theme changes without
   // downloading the previous palette.
   const [displayed, setDisplayed] = useState(dark)
@@ -44,23 +87,23 @@ function ProductVisual({ layers }) {
   useLayoutEffect(() => {
     if (!play) return
     const stage = visual.current
-    let done = false
+    const controller = new AbortController()
+    const { signal } = controller
     function finish() {
-      done = true
+      controller.abort()
       clearTimeout(timeout)
-      reducedMotion.removeEventListener('change', finish)
       delete stage.dataset.assembly
     }
     // Do not hold a waiting pose if a capture stalls or cannot be decoded.
     const timeout = setTimeout(finish, 1800)
-    reducedMotion.addEventListener('change', finish)
+    reducedMotion.addEventListener('change', finish, { signal })
     const images = stage.querySelectorAll('img:not([data-pending])')
-    Promise.all([...images].map(img => img.decode())).then(() => {
-      if (done) return
+    decodeCaptures(images, signal).then(() => {
+      if (signal.aborted) return
       if (reducedMotion.matches) return finish()
       clearTimeout(timeout)
       stage.dataset.assembly = 'playing'
-      const moves = stage.getAnimations({ subtree: true }).filter(a => a.animationName === 'school-arrive')
+      const moves = stage.getAnimations({ subtree: true }).filter(a => a.animationName === 'product-arrive')
       Promise.allSettled(moves.map(move => move.finished)).then(finish)
     }, finish)
     return finish
@@ -70,22 +113,12 @@ function ProductVisual({ layers }) {
   // rendered widths, then swap the entire set in one commit.
   useEffect(() => {
     if (!switching) return
-    let cancelled = false
-    const replacements = [...visual.current.querySelectorAll('img[data-pending]')]
-    function swapWhenReady() {
-      // Lazy images with sizes="auto" may not have a selected source until
-      // layout. Calling decode() earlier can reject even on a successful load.
-      if (!replacements.every(img => img.complete && img.naturalWidth)) return
-      Promise.all(replacements.map(img => img.decode())).then(() => {
-        if (!cancelled) setDisplayed(dark)
-      }).catch(() => { /* Keep the last complete set if a replacement fails. */ })
-    }
-    replacements.forEach(img => img.addEventListener('load', swapWhenReady))
-    swapWhenReady()
-    return () => {
-      cancelled = true
-      replacements.forEach(img => img.removeEventListener('load', swapWhenReady))
-    }
+    const controller = new AbortController()
+    const replacements = visual.current.querySelectorAll('img[data-pending]')
+    decodeCaptures(replacements, controller.signal).then(() => {
+      if (!controller.signal.aborted) setDisplayed(dark)
+    }).catch(() => { /* Keep the last complete set if a replacement fails. */ })
+    return () => controller.abort()
   }, [switching, dark, compact])
 
   // Choose the composition before assigning URLs. Dynamically inserting
@@ -102,11 +135,26 @@ function ProductVisual({ layers }) {
     <span className="entrance-cue" aria-hidden="true" />
     {load && visible.map((layer) => {
       const image = compact && layer.mobile || layer
-      return <span key={layer.placement} className={'product-layer ' + layer.placement}>
-        {capture(image, switching ? displayed : dark, layer.alt)}
-        {switching && image.darkSrc && capture(image, dark, '', true)}
-      </span>
+      return <button type="button" key={layer.placement} className={'product-layer ' + layer.placement}
+        aria-label={'Enlarge ' + layer.alt} aria-haspopup="dialog" data-active={active === layer || undefined}
+        onPointerMove={event => {
+          // Scrolling past a stationary mouse should still play the entrance.
+          if (event.pointerType === 'mouse' && active !== layer) setActive(layer)
+        }}
+        onPointerLeave={() => setActive(null)}
+        onFocus={event => {
+          if (!event.currentTarget.matches(':focus-visible')) return
+          settleWithin(visual.current)
+          setPlay(false)
+          setActive(layer)
+        }}
+        onBlur={() => setActive(null)}
+        onClick={() => setPreview({ image, dark: displayed, alt: layer.alt })}>
+        {capture(image, displayed, layer.alt, { active: active === layer })}
+        {switching && image.darkSrc && capture(image, dark, '', { pending: true })}
+      </button>
     })}
+    {preview && <ScreenshotPreview {...preview} onClose={() => setPreview(null)} />}
   </div>
 }
 
@@ -116,12 +164,12 @@ function ProductAction({ product }) {
   </a>
 }
 
-function SchoolShowcase({ product }) {
-  const { slug, name, headline, description, capabilities, layers } = product
-  return <article className="product-showcase" data-product="asanschool" id={'product-' + slug}
-    aria-labelledby={slug + '-name'}>
-    <div className="product-copy" data-reveal="school">
-      <h3 id={slug + '-name'}><GraduationCap />{name}</h3>
+function ProductShowcase({ product }) {
+  const { slug, name, icon: Icon, reverse, headline, description, capabilities, layers } = product
+  return <article className="product-showcase" data-product={name.toLowerCase()} data-reverse={reverse}
+    id={'product-' + slug} aria-labelledby={slug + '-name'}>
+    <div className="product-copy" data-reveal="product">
+      <h3 id={slug + '-name'}><Icon />{name}</h3>
       <p className="product-headline">{headline}</p>
       <p className="product-description">{description}</p>
       <ul>{capabilities.map(([SymbolIcon, label]) =>
@@ -153,7 +201,7 @@ export default function Products() {
       </div>
       <div className="catalog">
         {products.map(product => product.layers
-          ? <SchoolShowcase key={product.slug} product={product} />
+          ? <ProductShowcase key={product.slug} product={product} />
           : <ProductCard key={product.slug} product={product} />
         )}
       </div>

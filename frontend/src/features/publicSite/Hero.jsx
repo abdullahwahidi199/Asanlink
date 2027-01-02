@@ -118,7 +118,6 @@ export default function Hero() {
               <p>We’re an Afghan software company building our own SaaS products and custom software for businesses.</p>
             </div>
           </div>
-          <a className="sign-in" href="/login">Sign in</a>
           <a className="button primary" href="#contact">Contact us <ArrowUpRight /></a>
         </nav>
       </header>

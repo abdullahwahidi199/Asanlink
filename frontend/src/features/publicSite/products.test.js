@@ -9,10 +9,16 @@ test('the homepage always includes AsanSchool and Pakhlai in display order', () 
   assert.equal(products[1].url, 'https://pakhlai.com/')
 })
 
-test('all desktop and mobile school screenshots are bundled for both themes', () => {
-  const { layers } = products[0]
-  assert.deepEqual(layers.map(layer => layer.placement), ['dashboard', 'invoice', 'schedule', 'phone'])
-  for (const layer of layers) {
+test('both showcases include their screenshot layers in display order', () => {
+  const [school, pakhlai] = products
+  assert.deepEqual(school.layers.map(layer => layer.placement), ['dashboard', 'invoice', 'schedule', 'phone'])
+  const placements = ['live-floor', 'mobile-dashboard', 'qr-menu', 'menu-management']
+  assert.deepEqual(pakhlai.layers.map(layer => layer.placement), placements)
+  assert.ok(pakhlai.layers.every(layer => layer.mobile !== false))
+})
+
+test('all desktop, mobile and theme screenshot variants are bundled', () => {
+  for (const layer of products.flatMap(product => product.layers)) {
     for (const image of [layer, layer.mobile].filter(Boolean)) {
       for (const base of [image.src, image.darkSrc].filter(Boolean)) {
         for (const width of image.widths) {

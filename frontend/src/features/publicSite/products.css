@@ -27,7 +27,10 @@ section.products {
   align-items: center;
   margin-top: min(var(--space-lg), 6svh);
 }
-.product-showcase[data-reverse=true] { grid-template-columns: 60fr 38fr; }
+.product-showcase[data-reverse=true] {
+  grid-template-columns: 58fr 37fr;
+  column-gap: 5%;
+}
 .product-showcase[data-reverse=true] .product-visual { order: -1; }
 .product-copy h3, .product-copy li {
   display: flex;
@@ -97,6 +100,7 @@ section.products {
   z-index: -1;
 }
 .product-layer {
+  cursor: zoom-in;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   position: absolute;
@@ -113,6 +117,7 @@ section.products {
   height: auto;
 }
 .product-layer img[data-pending] { visibility: hidden; }
+.product-layer:focus-visible { outline: 3px solid var(--primary); }
 /* Match each screenshot to the space it can occupy without covering
    the dashboard's school totals or the center of the cash flow diagram. */
 [data-product="asanschool"] .dashboard {
@@ -127,23 +132,66 @@ section.products {
   }
 }
 [data-product="asanschool"] .schedule {
+  --zoom: 1.48;
+  --zoom-origin: 35% 90%;
   width: 53%;
   left: 14%;
   bottom: -5%;
   padding: .45em;
 }
 [data-product="asanschool"] .phone {
+  --zoom: 1.4;
+  --zoom-origin: right 75%;
   width: 23%;
   right: -1.5%;
   bottom: 6%;
   border-radius: 1.05em;
 }
 [data-product="asanschool"] .invoice {
+  --zoom: 1.75;
+  --zoom-origin: left 40%;
   background: var(--white);
   width: 22%;
   left: -1.25%;
   top: 21.5%;
   border-radius: .3em;
+}
+
+[data-product="pakhlai"] {
+  --product-brand: #04765c;
+  --primary: var(--product-brand);
+  --product-light: #0f9e762e;
+  --button-bg: var(--product-brand);
+  --button-hover: #065d4c;
+  --button-active: #064e40;
+  --button-shadow: 0 3px 9px -4px #04765c66;
+}
+:root[data-theme="dark"] [data-product="pakhlai"] { --primary: #5ee0b6; }
+
+/* Frame the dining room with the phones and keep both rows of tables visible. */
+[data-product="pakhlai"] .live-floor {
+  --zoom: 1.09;
+  width: 90%;
+  left: 5%;
+  top: 0;
+}
+[data-product="pakhlai"] :is(.mobile-dashboard, .qr-menu) {
+  --zoom: 1.5;
+  width: 20.5%;
+  top: 22%;
+  z-index: 1;
+  border-radius: 9% / 4%;
+}
+[data-product="pakhlai"] .mobile-dashboard { left: 0; --zoom-origin: left center; }
+[data-product="pakhlai"] .qr-menu { right: 0; --zoom-origin: right center; }
+[data-product="pakhlai"] .menu-management {
+  --zoom: 1.42;
+  --zoom-origin: center bottom;
+  width: 64%;
+  left: 18%;
+  bottom: 0;
+  border-top: clamp(2.5px, .18vw, 4px) solid var(--product-brand);
+  box-shadow: 0 -.4em 1em -.3em #073a354d, var(--product-shadow);
 }
 
 @media (max-width: 960px) {
@@ -169,6 +217,7 @@ section.products {
     margin-inline: auto;
   }
   [data-product="asanschool"] .dashboard {
+    --zoom-origin: left center;
     width: 55%;
     top: 0;
     left: 0;
@@ -176,6 +225,8 @@ section.products {
     border-radius: 1em;
   }
   [data-product="asanschool"] .schedule {
+    --zoom: 1.14;
+    --zoom-origin: right bottom;
     left: auto;
     right: -1%;
     bottom: -1.5%;
@@ -184,10 +235,32 @@ section.products {
     border-radius: 1em;
   }
   [data-product="asanschool"] .invoice {
+    --zoom: 1.38;
+    --zoom-origin: left bottom;
     left: 2%;
     top: 53%;
     width: 42%;
     z-index: 1;
+  }
+  /* Reserve the three rows before lazy loading so the next section stays put. */
+  [data-product="pakhlai"] .product-visual {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    align-content: center;
+    gap: var(--space-sm);
+    aspect-ratio: .46;
+    --travel: .2;
+  }
+  [data-product="pakhlai"] .entrance-cue { height: 25%; }
+  [data-product="pakhlai"] .product-layer {
+    position: static;
+    width: 100%;
+    --zoom: 1.04;
+    box-shadow: 0 .25rem .9rem -.3rem #0c293324;
+  }
+  [data-product="pakhlai"] :is(.live-floor, .menu-management) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -195,24 +268,97 @@ section.products {
   .product-copy ul { grid-template-columns: 1fr; }
 }
 
+/* Enlarge toward the center so edge screenshots stay inside the viewport. */
+.product-visual:not([data-assembly]) .product-layer {
+  transform-origin: var(--zoom-origin, center);
+}
+.product-visual:not([data-assembly]) .product-layer[data-active] {
+  z-index: 2;
+  transform: none;
+  scale: var(--zoom, 1.12);
+  box-shadow: var(--product-shadow), 0 1em 2.5em -.6em #081a3940;
+}
+.product-visual:not([data-assembly]):has([data-active]) .product-layer:not([data-active]) {
+  opacity: .36;
+  filter: blur(1.4px) saturate(.65);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .product-visual:not([data-assembly]) .product-layer {
+    transition: scale .32s var(--motion-ease), transform .32s var(--motion-ease),
+      filter .2s, opacity .2s, box-shadow .2s;
+  }
+}
+
+:root:has(.product-preview[open]) { overflow: hidden; }
+.product-preview {
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+}
+.product-preview::backdrop {
+  background: #060e20cf;
+  backdrop-filter: blur(5px);
+}
+.product-preview .preview-scroll, .product-preview img {
+  max-width: 94vw;
+  max-height: calc(100dvh - 8rem);
+}
+.preview-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: .6rem;
+}
+.product-preview img { display: block; }
+.preview-scroll[data-zoomed=true] img { zoom: 2; }
+@media (max-width: 600px) {
+  .preview-scroll[data-zoomed=true] img { zoom: 1.5; }
+  .preview-scroll[data-zoomed=true] img[data-wide=true] { zoom: 3; }
+}
+.preview-tools {
+  display: flex;
+  gap: .5rem;
+  position: fixed;
+  top: max(.5rem, env(safe-area-inset-top));
+  right: 3vw;
+}
+.product-preview button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff24;
+  color: white;
+}
+.product-preview button:hover { background: #ffffff40; }
+
 /* Keep full-strength pixels throughout. Only the screenshot wrappers move.
    Releasing the animation leaves the original per-resolution angle intact. */
 @media (prefers-reduced-motion: no-preference) {
   .product-visual { --travel: 1; }
-  .product-layer.dashboard {
+  .product-layer:is(.dashboard, .live-floor) {
     --delay: 0ms; --z: -420px; --x: 0%; --y: 4%;
     --pitch: 8deg; --yaw: -7deg; --roll: -1deg;
   }
-  .product-layer.invoice {
+  .product-layer:is(.invoice, .mobile-dashboard) {
     --delay: 125ms; --z: 225px; --x: -18%; --y: -24%;
     --pitch: 8deg; --yaw: 15deg; --roll: -6deg;
     transform-origin: 75% 68%;
   }
-  .product-layer.phone {
+  .product-layer:is(.phone, .qr-menu) {
     --delay: 250ms; --z: 245px; --x: 18%; --y: 0%;
     --pitch: -6deg; --yaw: -16deg; --roll: 4deg;
   }
-  .product-layer.schedule {
+  .product-layer.mobile-dashboard {
+    --x: -8%; --y: 4%; --z: 40px;
+  }
+  .product-layer.qr-menu {
+    --x: 8%; --y: 4%; --z: 40px;
+  }
+  .product-layer:is(.schedule, .menu-management) {
     --delay: 375ms; --z: 205px; --x: 0%; --y: 34%;
     --pitch: 18deg; --yaw: -4deg; --roll: 3deg;
   }
@@ -224,9 +370,9 @@ section.products {
   }
   .product-visual[data-assembly=waiting] .product-layer { transform: var(--approach); }
   .product-visual[data-assembly=playing] .product-layer {
-    animation: school-arrive 1300ms var(--motion-ease) var(--delay) backwards;
+    animation: product-arrive 1300ms var(--motion-ease) var(--delay) backwards;
   }
-  @keyframes school-arrive {
+  @keyframes product-arrive {
     from { transform: var(--approach); }
     to { transform: translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) var(--pose, rotateY(0deg)); }
   }
@@ -236,17 +382,17 @@ section.products {
   }
   @media (max-width: 960px) {
     .product-visual { --travel: .58; }
-    .product-layer.invoice { --delay: 100ms; }
-    .product-layer.phone { --delay: 190ms; }
-    .product-layer.schedule { --y: 20%; --delay: 280ms; }
+    .product-layer:is(.invoice, .mobile-dashboard) { --delay: 100ms; }
+    .product-layer:is(.phone, .qr-menu) { --delay: 190ms; }
+    .product-layer:is(.schedule, .menu-management) { --y: 20%; --delay: 280ms; }
   }
-  [data-reveal="school"].entering > * {
+  [data-reveal="product"].entering > * {
     animation: reveal-line var(--motion-enter) var(--motion-ease) backwards;
   }
-  [data-reveal="school"].entering .product-headline { animation-delay: 90ms; }
-  [data-reveal="school"].entering .product-description { animation-delay: 180ms; }
-  [data-reveal="school"].entering ul { animation-delay: 270ms; }
-  [data-reveal="school"].entering .button { animation-delay: 360ms; }
+  [data-reveal="product"].entering .product-headline { animation-delay: 90ms; }
+  [data-reveal="product"].entering .product-description { animation-delay: 180ms; }
+  [data-reveal="product"].entering ul { animation-delay: 270ms; }
+  [data-reveal="product"].entering .button { animation-delay: 360ms; }
 }
 
 .catalog {
@@ -259,7 +405,7 @@ section.products {
 .catalog > article { scroll-margin-top: 2rem; min-width: 0; }
 .catalog .product-showcase { flex: 1 1 100%; margin-top: 0; }
 /* The timetable extends below the screenshot stage. */
-.catalog .product-showcase:not(:last-child) { margin-bottom: var(--space-md); }
+.catalog .product-showcase:not(:last-child) { margin-bottom: var(--space-lg); }
 .catalog-card {
   flex: 1 1 28rem;
   display: flex;

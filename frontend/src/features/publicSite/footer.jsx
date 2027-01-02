@@ -70,7 +70,6 @@ export default function Footer() {
           <button type="button" aria-controls="about" onClick={openAbout}>About us</button>
           <a href="#why-asanlink">Why AsanLink</a>
           <a href="#contact">Contact</a>
-          <a href="/login">Sign in</a>
         </nav>
       </div>
       <div className="footer-bar">

@@ -233,11 +233,9 @@ h1 span { color: var(--primary); }
   .button { transition: none; }
 }
 
-
-.sign-in { display: flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .panel ul { list-style: none; padding: 0; }
 .panel a, .solution-details a { display: block; overflow-wrap: anywhere; }
-.panel a:hover, .solution-details a:hover, .sign-in:hover { color: var(--nav-active); }
+.panel a:hover, .solution-details a:hover { color: var(--nav-active); }
 #products { max-height: 50svh; overflow-y: auto; }
 @media (min-width: 761px) and (max-width: 960px) {
   .hero header { --nav-gap: clamp(12px, 2.2vw, 22px); }
